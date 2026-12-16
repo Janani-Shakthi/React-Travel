@@ -6,6 +6,17 @@
     <meta name="theme-color" content="#214b3b" />
     <meta name="description" content="Vcation — discover places, plan journeys and keep your travel memories together." />
     <title>Vcation — Find your somewhere</title>
+    <script>
+      (function () {
+        var search = window.location.search;
+        if (search.indexOf('?/' ) === 0) {
+          var parts = search.slice(2).split('&').map(function (part) { return part.replace(/~and~/g, '&'); });
+          var restoredPath = '/React-Travel/' + parts[0];
+          var restoredQuery = parts[1] ? '?' + parts[1] : '';
+          window.history.replaceState(null, '', restoredPath + restoredQuery + window.location.hash);
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run Vcation.</noscript>

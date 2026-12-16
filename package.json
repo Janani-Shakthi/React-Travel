@@ -1,7 +1,7 @@
 {
-  "homepage": "https://Janani-Shakthi.github.io/React-Travel",
-  "name": "tour",
-  "version": "0.1.0",
+  "homepage": "https://janani-shakthi.github.io/React-Travel",
+  "name": "vcation",
+  "version": "1.0.0",
   "private": false,
   "dependencies": {
     "@testing-library/jest-dom": "^5.17.0",
@@ -17,7 +17,7 @@
   },
   "scripts": {
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d build", 
+    "deploy": "gh-pages -d build",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
@@ -37,11 +37,11 @@
     ],
     "development": [
       "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
+      "last 1 firefox version"
     ]
   },
   "devDependencies": {
     "gh-pages": "^6.0.0"
-  }
+  },
+  "description": "Vcation — discover places, plan journeys and keep travel memories together."
 }

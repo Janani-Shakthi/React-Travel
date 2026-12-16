@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiHome, FiCompass, FiMap, FiPlus, FiCalendar, FiDollarSign, FiBookmark,
   FiAward, FiUser, FiLogOut, FiSearch, FiArrowUpRight, FiTrash2, FiEdit2,
@@ -13,10 +13,23 @@ import venice from '../assets/5.jpg';
 import island from '../assets/8.jpg';
 import coast from '../assets/1.jpg';
 import kyoto from '../assets/img.jpg';
+import resort from '../assets/6.jpg';
+import desert from '../assets/9.jpg';
+import rainforest from '../assets/10.jpg';
+import village from '../assets/11.jpg';
+import lake from '../assets/12.jpg';
+import coastalVillage from '../assets/j7.jpg';
+import nightMarket from '../assets/night.jpg';
 
 const STORAGE_KEY = 'vcation.demo.data.v1';
 const SESSION_KEY = 'vcation.demo.session.v1';
 const EMPTY_EXPENSES = [];
+const DEFAULT_PREFERENCES = { style: 'Balanced', interests: ['Nature', 'Food'], pace: 'Balanced' };
+const normalizePreferences = (value) => ({
+  style: value?.style || DEFAULT_PREFERENCES.style,
+  interests: Array.isArray(value?.interests) ? value.interests : [...DEFAULT_PREFERENCES.interests],
+  pace: value?.pace || DEFAULT_PREFERENCES.pace
+});
 const todayISO = () => new Date().toLocaleDateString('en-CA');
 const tomorrowISO = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('en-CA'); };
 const uid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `vc-${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -31,8 +44,28 @@ const destinationIdeas = [
   { name: 'Dolomites', country: 'Italy', category: 'Adventure', image: mountain, note: 'Mountain air and open trails.' },
   { name: 'Venice', country: 'Italy', category: 'City breaks', image: venice, note: 'Canals, hidden courtyards and slow days.' },
   { name: 'Tropical Islands', country: 'Southeast Asia', category: 'Beach', image: island, note: 'Warm water and a slower rhythm.' },
-  { name: 'Ha Long Bay', country: 'Vietnam', category: 'Nature', image: coast, note: 'Limestone cliffs and quiet water.' }
+  { name: 'Ha Long Bay', country: 'Vietnam', category: 'Nature', image: coast, note: 'Limestone cliffs and quiet water.' },
+  { name: 'Amalfi Coast', country: 'Italy', category: 'Beach', image: resort, note: 'Sea views and slow coastal days.' },
+  { name: 'Arches', country: 'United States', category: 'Adventure', image: desert, note: 'Wide-open landscapes and red rock.' },
+  { name: 'Rainforest Falls', country: 'Costa Rica', category: 'Nature', image: rainforest, note: 'Lush trails and hidden waterfalls.' },
+  { name: 'Burano', country: 'Italy', category: 'Culture', image: village, note: 'Colourful lanes beside the water.' },
+  { name: 'Lake District', country: 'United Kingdom', category: 'Nature', image: lake, note: 'Quiet lakes and hillside walks.' },
+  { name: 'Coastal Village', country: 'Southeast Asia', category: 'Beach', image: coastalVillage, note: 'A slower pace by the water.' },
+  { name: 'Night Market', country: 'Asia', category: 'Food', image: nightMarket, note: 'An evening of local flavours.' }
 ];
+
+const travelImages = [hero, paris, mountain, venice, island, coast, kyoto, resort, desert, rainforest, village, lake, coastalVillage, nightMarket];
+const getTravelImage = (label, index = 0, suppliedImage = '') => {
+  if (suppliedImage) return suppliedImage;
+  const normalized = String(label || '').toLowerCase().trim();
+  const match = destinationIdeas.find(place => {
+    const name = place.name.toLowerCase();
+    return normalized === name || normalized.includes(name) || name.includes(normalized);
+  });
+  if (match) return match.image;
+  const hash = Array.from(normalized).reduce((total, character) => total + character.charCodeAt(0), 0);
+  return travelImages[(hash + index) % travelImages.length];
+};
 
 const navGroups = [
   { label: 'WORKSPACE', items: [
@@ -66,12 +99,12 @@ function AuthPage({ onEnter }) {
   };
   return <div className="auth-page">
     <div className="auth-visual" style={{ backgroundImage: `linear-gradient(180deg,rgba(21,54,41,.12),rgba(17,49,37,.78)),url(${hero})` }}>
-      <a href="/" className="auth-brand">Vcation</a>
+      <Link to="/" className="auth-brand">Vcation</Link>
       <div className="auth-visual-copy"><span className="eyebrow eyebrow-light">A LITTLE SPACE FOR BIG JOURNEYS</span><h1>Make room for<br/><em>your somewhere.</em></h1><p>Discover places. Plan journeys. Manage budgets. Keep memories.</p></div>
       <span className="auth-photo-note">FIND YOUR SOMEWHERE · VCATION</span>
     </div>
     <div className="auth-form-side">
-      <a href="/" className="auth-mobile-brand">Vcation</a>
+      <Link to="/" className="auth-mobile-brand">Vcation</Link>
       <div className="auth-form-wrap">
         <span className="eyebrow">{mode === 'register' ? 'START YOUR JOURNEY' : 'WELCOME BACK'}</span>
         <h2>{mode === 'register' ? 'Create your space.' : 'Your journeys, together.'}</h2>
@@ -108,7 +141,7 @@ function Workspace({ user, onLogout }) {
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
   const [placeFormOpen, setPlaceFormOpen] = useState(false);
   const [profileName, setProfileName] = useState(user.name);
-  const [preferences, setPreferences] = useState(() => data.preferences || { style: 'Balanced', interests: ['Nature', 'Food'], pace: 'Balanced' });
+  const [preferences, setPreferences] = useState(() => normalizePreferences(data.preferences));
 
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }, [data]);
   useEffect(() => {
@@ -120,7 +153,11 @@ function Workspace({ user, onLogout }) {
   const savedPlaces = data.savedPlaces || [];
   const currentTrip = trips.find(t => t.id === selectedTrip) || trips[0] || null;
   const activeItineraries = currentTrip ? (data.itineraries?.[currentTrip.id] || []) : [];
-  const setSection = (id) => { navigate('/app/' + id); setMobileNav(false); setDraft(null); };
+  const setSection = (id, options = {}) => {
+    navigate('/app/' + id);
+    setMobileNav(false);
+    if (!options.keepDraft) setDraft(null);
+  };
   const update = (patch) => setData(prev => ({ ...prev, ...patch }));
   const addTrip = (trip) => {
     const next = { ...trip, id: uid(), status: 'UPCOMING', createdAt: new Date().toISOString() };
@@ -169,8 +206,9 @@ function Workspace({ user, onLogout }) {
         { time: 'Evening', title: evening[(i + 2) % evening.length], detail: 'Keep this part flexible for your own discoveries.' }
       ]
     }));
+    setSelectedTrip(currentTrip.id);
     setDraft({ id: uid(), title: 'A thoughtful plan for ' + currentTrip.destination, source: 'Rule-based itinerary starter', days });
-    setSection('itineraries');
+    setSection('itineraries', { keepDraft: true });
   };
   const saveItinerary = () => {
     if (!currentTrip || !draft) return;
@@ -189,14 +227,15 @@ function Workspace({ user, onLogout }) {
 
   return <div className="workspace-shell">
     <aside className={`app-sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
-      <div className="sidebar-brand"><a href="/"><span className="brand-dot">v</span><strong>Vcation</strong></a><button className="sidebar-close" onClick={() => setMobileNav(false)} aria-label="Close menu"><FiX/></button></div>
+      <div className="sidebar-brand"><Link to="/" onClick={() => setMobileNav(false)} aria-label="Back to Vcation home"><span className="brand-dot">v</span><strong>Vcation</strong></Link><button className="sidebar-close" onClick={() => setMobileNav(false)} aria-label="Close menu"><FiX/></button></div>
       <div className="sidebar-user"><div className="avatar-circle">{(user.name || 'D').slice(0,1).toUpperCase()}</div><div><strong>{user.name}</strong><small>Personal workspace</small></div><FiChevronDown/></div>
-      {navGroups.map(group => <div className="nav-group" key={group.label}><span className="nav-group-label">{group.label}</span>{group.items.map(item => { const Icon = item.icon; return <button key={item.id} className={`side-link ${section === item.id ? 'active' : ''}`} onClick={() => setSection(item.id)}><Icon/><span>{item.label}</span>{item.id === 'create' && <b>+</b>}</button>; })}</div>)}
+      {navGroups.map(group => <div className="nav-group" key={group.label}><span className="nav-group-label">{group.label}</span>{group.items.map(item => { const Icon = item.icon; return <button key={item.id} className={`side-link ${section === item.id ? 'active' : ''}`} onClick={() => setSection(item.id)}><Icon/><span>{item.label}</span></button>; })}</div>)}
+      <div className="nav-group"><span className="nav-group-label">DISCOVER</span><Link className="side-link" to="/explore" onClick={() => setMobileNav(false)}><FiCompass/><span>Explore places</span><FiArrowUpRight/></Link></div>
       <div className="sidebar-bottom"><div className="sidebar-tip"><span>✳</span><strong>A little reminder</strong><p>The best journeys leave room for the unexpected.</p></div><button className="side-link logout-link" onClick={onLogout}><FiLogOut/><span>Sign out</span></button><span className="sidebar-version">VCATION · BROWSER PREVIEW</span></div>
     </aside>
     {mobileNav && <button className="sidebar-scrim" aria-label="Close menu" onClick={() => setMobileNav(false)} />}
     <div className="workspace-main">
-      <header className="workspace-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><FiMenu/></button><div><span className="topbar-crumb">Workspace /</span><strong>{activeTitle}</strong></div></div><div className="topbar-right"><span className="demo-pill">DEMO DATA</span><button className="topbar-profile" onClick={() => setSection('profile')}><span className="avatar-small">{(user.name || 'D').slice(0,1).toUpperCase()}</span><span>{user.name}</span><FiChevronDown/></button></div></header>
+      <header className="workspace-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><FiMenu/></button><div><span className="topbar-crumb">Workspace /</span><strong>{activeTitle}</strong></div></div><div className="topbar-right"><span className="demo-pill">DEMO DATA</span><button className="topbar-profile" onClick={() => setSection('profile')}><span className="avatar-small">{(user.name || 'D').slice(0,1).toUpperCase()}</span><span>{user.name}</span><FiChevronDown/></button><button className="topbar-signout" onClick={onLogout}><FiLogOut/><span>Sign out</span></button></div></header>
       <main className="workspace-content">
         {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} go={setSection}/>}
         {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onComplete={id => { update({ trips: trips.map(t => t.id === id ? { ...t, status: 'COMPLETED' } : t) }); setToast('Trip marked as completed.'); }} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
@@ -226,7 +265,7 @@ function Dashboard({ user, trips, savedPlaces, go }) {
   return <><PageIntro eyebrow="YOUR TRAVEL SPACE" title={`A little more room to wander, ${(user.name || 'traveller').split(' ')[0]}.`} description="Your trips, plans and little travel details — all together." action={<button className="button button-green" onClick={() => go('create')}><FiPlus/> Plan a new trip</button>}/>
     <div className="stats-grid"><StatCard label="Trips planned" value={trips.length} note="Your journeys in one place" icon={FiMap}/><StatCard label="Places explored" value={new Set(completed.map(t => t.destination)).size} note="From completed trips" icon={FiCompass}/><StatCard label="Travel days" value={completed.reduce((n,t)=>n+Math.max(1,Math.round((new Date(t.endDate)-new Date(t.startDate))/86400000)+1),0)} note="Based on completed trips" icon={FiCalendar}/><StatCard label="Saved places" value={savedPlaces.length} note="Ideas for another day" icon={FiBookmark}/></div>
     <div className="dashboard-grid"><section className="panel trips-panel"><div className="panel-heading"><div><span className="eyebrow">COMING UP</span><h2>Your trips</h2></div><button className="quiet-link" onClick={() => go('trips')}>View all <FiArrowUpRight/></button></div>
-      {upcoming.length ? <div className="upcoming-list">{upcoming.slice(0,3).map(t => <div className="upcoming-row" key={t.id}><div className="mini-trip-image" style={{backgroundImage:`url(${destinationIdeas.find(d=>d.name.toLowerCase()===t.destination.toLowerCase())?.image || hero})`}}/><div className="upcoming-copy"><strong>{t.name}</strong><span><FiMapPin/>{t.destination}</span><small><FiCalendar/>{dateLabel(t.startDate,{day:'numeric',month:'short'})} – {dateLabel(t.endDate,{day:'numeric',month:'short',year:'numeric'})}</small></div><span className="status-tag">{t.status === 'COMPLETED' ? 'Completed' : 'Planned'}</span></div>)}</div> : <EmptyState title="Your next adventure starts here" text="Create your first trip and bring your ideas together." action={<button className="button button-green" onClick={() => go('create')}>Create your first trip <FiArrowUpRight/></button>}/>}
+      {upcoming.length ? <div className="upcoming-list">{upcoming.slice(0,3).map((t,index) => <div className="upcoming-row" key={t.id}><div className="mini-trip-image" style={{backgroundImage:`url(${getTravelImage(t.destination,index)})`}}/><div className="upcoming-copy"><strong>{t.name}</strong><span><FiMapPin/>{t.destination}</span><small><FiCalendar/>{dateLabel(t.startDate,{day:'numeric',month:'short'})} – {dateLabel(t.endDate,{day:'numeric',month:'short',year:'numeric'})}</small></div><span className="status-tag">{t.status === 'COMPLETED' ? 'Completed' : 'Planned'}</span></div>)}</div> : <EmptyState title="Your next adventure starts here" text="Create your first trip and bring your ideas together." action={<button className="button button-green" onClick={() => go('create')}>Create your first trip <FiArrowUpRight/></button>}/>}
     </section><section className="panel welcome-panel"><div className="welcome-art" style={{backgroundImage:`linear-gradient(90deg,rgba(29,67,49,.05),rgba(29,67,49,.05)),url(${island})`}}/><span className="eyebrow">A LITTLE INSPIRATION</span><h2>Make room for<br/><em>the unexpected.</em></h2><p>Keep a few ideas close. The best trips often begin with one.</p><button className="button button-outline-green" onClick={() => go('saved')}>Browse saved places <FiArrowUpRight/></button></section></div>
     <div className="quick-actions"><div><span className="eyebrow">KEEP THINGS MOVING</span><h2>Quick actions</h2></div><button onClick={() => go('saved')}><FiBookmark/><span><strong>Saved places</strong><small>Keep inspiration close</small></span><FiArrowUpRight/></button><button onClick={() => go('budget')}><FiDollarSign/><span><strong>Plan a budget</strong><small>Track trip spending</small></span><FiArrowUpRight/></button><button onClick={() => go('wrapped')}><FiAward/><span><strong>Travel Wrapped</strong><small>Look back on your year</small></span><FiArrowUpRight/></button></div>
   </>;
@@ -236,11 +275,11 @@ function TripsPage({ trips, filter, setFilter, search, setSearch, onCreate, onCo
   const filtered = trips.filter(t => (filter === 'All' || (filter === 'Upcoming' ? t.status !== 'COMPLETED' && t.endDate >= todayISO() : filter === 'Completed' ? t.status === 'COMPLETED' : t.startDate <= todayISO() && t.endDate >= todayISO())) && (t.name + t.destination).toLowerCase().includes(search.toLowerCase()));
   return <><PageIntro eyebrow="YOUR JOURNEYS" title="My Trips" description="Every journey begins with a little idea." action={<button className="button button-green" onClick={onCreate}><FiPlus/> Create a trip</button>}/>
     <div className="list-toolbar"><div className="tab-list">{['All','Upcoming','Ongoing','Completed'].map(x => <button key={x} className={filter===x?'selected':''} onClick={()=>setFilter(x)}>{x}</button>)}</div><label className="small-search"><FiSearch/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a trip"/></label></div>
-    {filtered.length ? <div className="trip-card-grid">{filtered.map(t => <TripCard key={t.id} trip={t} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onView={onView}/>)}</div> : <EmptyState title={trips.length ? 'No trips match this view' : 'Your travel story starts with one trip'} text={trips.length ? 'Try another filter or search term.' : 'Add a destination, choose your dates and start shaping your next adventure.'} action={<button className="button button-green" onClick={onCreate}><FiPlus/> Create your first trip</button>}/>}
+    {filtered.length ? <div className="trip-card-grid">{filtered.map((t,index) => <TripCard key={t.id} trip={t} index={index} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onView={onView}/>)}</div> : <EmptyState title={trips.length ? 'No trips match this view' : 'Your travel story starts with one trip'} text={trips.length ? 'Try another filter or search term.' : 'Add a destination, choose your dates and start shaping your next adventure.'} action={<button className="button button-green" onClick={onCreate}><FiPlus/> Create your first trip</button>}/>}
   </>;
 }
-function TripCard({ trip, onComplete, onEdit, onDelete, onView }) {
-  const image = destinationIdeas.find(d=>d.name.toLowerCase()===trip.destination.toLowerCase())?.image || hero;
+function TripCard({ trip, index, onComplete, onEdit, onDelete, onView }) {
+  const image = getTravelImage(trip.destination,index);
   return <article className="trip-card"><button className="trip-card-image" style={{backgroundImage:`linear-gradient(0deg,rgba(20,45,34,.42),transparent 60%),url(${image})`}} onClick={()=>onView(trip.id)} aria-label={`Open ${trip.name}`}><span className="trip-status">{trip.status === 'COMPLETED' ? 'COMPLETED' : trip.status}</span><strong>{trip.destination}</strong></button><div className="trip-card-body"><div className="trip-card-dates"><FiCalendar/>{dateLabel(trip.startDate,{day:'numeric',month:'short'})} – {dateLabel(trip.endDate,{day:'numeric',month:'short',year:'numeric'})}</div><h3>{trip.name}</h3><p>{trip.travellers} traveller{trip.travellers===1?'':'s'} · {trip.tripType}</p><div className="trip-card-footer"><button onClick={()=>onView(trip.id)}>Open trip <FiArrowUpRight/></button><div className="trip-actions"><button title="Edit trip" onClick={()=>onEdit(trip)}><FiEdit2/></button>{trip.status!=='COMPLETED'&&<button title="Mark complete" onClick={()=>onComplete(trip.id)}><FiCheck/></button>}<button title="Delete trip" onClick={()=>onDelete(trip.id)}><FiTrash2/></button></div></div></div></article>;
 }
 
@@ -296,7 +335,7 @@ function SavedPlacesPage({ places, search, setSearch, onAdd, onDelete }) {
   const filters=['All','Destination','Stay','Restaurant','Activity'];
   return <><PageIntro eyebrow="KEEP A FEW IDEAS CLOSE" title="Saved Places" description="A personal collection of places you might want to visit." action={<button className="button button-green" onClick={onAdd}><FiPlus/> Save a place</button>}/>
     <div className="list-toolbar"><div className="tab-list">{filters.map(x=><button className={filter===x?'selected':''} onClick={()=>setFilter(x)} key={x}>{x}</button>)}</div><label className="small-search"><FiSearch/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search saved places"/></label></div>
-    {all.length?<div className="saved-place-list">{all.map(p=><article className="saved-place-row" key={p.id}><div className="saved-thumb" style={{backgroundImage:`url(${p.image||hero})`}}/><div><span className="eyebrow">{p.category}</span><h3>{p.name}</h3><p>{p.country||'Country not set'} {p.note?'· '+p.note:''}</p></div><button onClick={()=>onDelete(p.id)} title="Remove saved place"><FiTrash2/></button></article>)}</div>:<EmptyState title="Your saved list is a blank canvas" text="Save a destination, stay, restaurant or activity to keep it close." action={<button className="button button-green" onClick={onAdd}>Save your first place <FiPlus/></button>}/>}
+    {all.length?<div className="saved-place-list">{all.map((p,index)=><article className="saved-place-row" key={p.id}><div className="saved-thumb" style={{backgroundImage:`url(${getTravelImage(p.name + ' ' + (p.country || ''),index,p.image)})`}}/><div><span className="eyebrow">{p.category}</span><h3>{p.name}</h3><p>{p.country||'Country not set'} {p.note?'· '+p.note:''}</p></div><button onClick={()=>onDelete(p.id)} title="Remove saved place"><FiTrash2/></button></article>)}</div>:<EmptyState title="Your saved list is a blank canvas" text="Save a destination, stay, restaurant or activity to keep it close." action={<button className="button button-green" onClick={onAdd}>Save your first place <FiPlus/></button>}/>}
   </>;
 }
 
@@ -308,12 +347,12 @@ function WrappedPage({ trips }) {
   const days=completed.reduce((n,t)=>n+Math.max(1,Math.round((new Date(t.endDate)-new Date(t.startDate))/86400000)+1),0);
   const destinations=[...new Set(completed.map(t=>t.destination))];
   return <><PageIntro eyebrow="A YEAR IN PLACES" title="Your Travel Wrapped" description="A little look back at the journeys you marked complete."/><div className="wrapped-toolbar"><label>Choose a year<select value={year} onChange={e=>setYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label><span>{year===thisYear?'Year-to-date preview':'Annual recap'}</span></div>
-    {completed.length?<div className="wrapped-poster"><div className="wrapped-top"><span>VCATION · {year}</span><span>A YEAR IN PLACES</span></div><div className="wrapped-copy"><span className="eyebrow eyebrow-light">YOU MADE TIME TO WANDER</span><h2>A year of<br/><em>getting out there.</em></h2></div><div className="wrapped-stats"><div><strong>{String(completed.length).padStart(2,'0')}</strong><span>Trips completed</span></div><div><strong>{String(destinations.length).padStart(2,'0')}</strong><span>Places visited</span></div><div><strong>{String(days).padStart(2,'0')}</strong><span>Travel days</span></div></div><div className="wrapped-destinations">{destinations.slice(0,3).map((d,i)=><div key={d}><span>0{i+1}</span><strong>{d}</strong></div>)}</div><small>Based only on trips you marked completed. Private browser preview.</small><button className="button button-light" onClick={()=>window.print()}><FiDownload/> Print / save recap</button></div>:<EmptyState title={year===thisYear?'Your story is still unfolding':'No completed trips for this year'} text="When you mark a trip as completed, your real travel stats will appear here. No filler numbers, just your journeys." icon="✧"/>}
+    {completed.length?<div className="wrapped-poster" style={{backgroundImage:`linear-gradient(112deg,rgba(18,49,35,.88),rgba(25,62,44,.60)),url(${mountain})`}}><div className="wrapped-top"><span>VCATION · {year}</span><span>A YEAR IN PLACES</span></div><div className="wrapped-copy"><span className="eyebrow eyebrow-light">YOU MADE TIME TO WANDER</span><h2>A year of<br/><em>getting out there.</em></h2></div><div className="wrapped-stats"><div><strong>{String(completed.length).padStart(2,'0')}</strong><span>Trips completed</span></div><div><strong>{String(destinations.length).padStart(2,'0')}</strong><span>Places visited</span></div><div><strong>{String(days).padStart(2,'0')}</strong><span>Travel days</span></div></div><div className="wrapped-destinations">{destinations.slice(0,3).map((d,i)=><div key={d}><span>0{i+1}</span><strong>{d}</strong></div>)}</div><small>Based only on trips you marked completed. Private browser preview.</small><button className="button button-light" onClick={()=>window.print()}><FiDownload/> Print / save recap</button></div>:<EmptyState title={year===thisYear?'Your story is still unfolding':'No completed trips for this year'} text="When you mark a trip as completed, your real travel stats will appear here. No filler numbers, just your journeys." icon="✧"/>}
   </>;
 }
 
 function ProfilePage({ user, profileName, setProfileName, preferences, setPreferences, onSave, onDelete }) {
-  const toggleInterest=x=>setPreferences(p=>({...p,interests:p.interests.includes(x)?p.interests.filter(i=>i!==x):[...p.interests,x]}));
+  const toggleInterest=x=>setPreferences(p=>({...p,interests:(Array.isArray(p.interests)?p.interests:[]).includes(x)?p.interests.filter(i=>i!==x):[...(Array.isArray(p.interests)?p.interests:[]),x]}));
   return <><PageIntro eyebrow="YOUR SPACE, YOUR WAY" title="Profile Settings" description="Keep your details and travel preferences up to date."/>
     <div className="profile-layout"><section className="panel profile-card"><span className="eyebrow">PERSONAL INFORMATION</span><div className="profile-avatar">{(profileName||'D').slice(0,1).toUpperCase()}</div><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)}/></label><label>Email address<input value={user.email} disabled/></label><p className="muted-small">Email is fixed in this browser preview.</p><button className="button button-green" onClick={onSave}>Save profile <FiCheck/></button></section>
       <section className="panel"><span className="eyebrow">TRAVEL PREFERENCES</span><h2>What kind of traveller are you?</h2><label>Travel style<select value={preferences.style} onChange={e=>setPreferences(p=>({...p,style:e.target.value}))}><option>Balanced</option><option>Budget-conscious</option><option>Comfort-first</option><option>Adventure-led</option><option>Slow travel</option></select></label><label>Preferred pace<select value={preferences.pace} onChange={e=>setPreferences(p=>({...p,pace:e.target.value}))}><option>Balanced</option><option>Relaxed</option><option>Full days</option></select></label><label>Interests</label><div className="interest-pills">{['Nature','Food','Culture','Photography','Shopping','Adventure','Relaxation','History'].map(x=><button className={preferences.interests.includes(x)?'chosen':''} key={x} onClick={()=>toggleInterest(x)}>{preferences.interests.includes(x)?'✓ ':''}{x}</button>)}</div><button className="button button-green" onClick={onSave}>Save preferences <FiCheck/></button></section>

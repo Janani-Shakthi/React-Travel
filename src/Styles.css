@@ -18,3 +18,66 @@
 @media(max-width:780px){.app-sidebar{position:fixed;left:-270px;top:0;bottom:0;width:250px;height:100dvh;transition:left .25s;box-shadow:none}.app-sidebar.sidebar-open{left:0;box-shadow:15px 0 45px rgba(19,39,26,.13)}.sidebar-close,.mobile-menu-button{display:grid;place-items:center}.sidebar-scrim{display:block;position:fixed;inset:0;border:0;background:rgba(13,31,22,.35);z-index:30}.workspace-topbar{height:61px;padding:0 17px}.topbar-right{gap:8px}.topbar-profile>span:not(.avatar-small){display:none}.workspace-content{padding:25px 18px 55px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid,.itinerary-layout,.wizard-layout,.budget-main-grid,.profile-layout{grid-template-columns:1fr}.welcome-panel{display:none}.quick-actions{grid-template-columns:1fr}.quick-actions>div{grid-column:auto}.quick-actions>button{min-height:58px}.itinerary-aside{order:2}.wizard-aside{display:none}.budget-stat-grid{grid-template-columns:1fr 1fr}.budget-stat:first-child{grid-column:1/-1}.auth-page{grid-template-columns:1fr}.auth-visual{display:none}.auth-form-side{min-height:100vh;padding:65px 25px}.auth-mobile-brand{display:block;margin-bottom:45px}.auth-form-wrap{max-width:420px}.auth-form-wrap h2{font-size:31px}.page-intro{align-items:flex-start;flex-direction:column;gap:14px}.page-intro h1{font-size:30px}.itinerary-toolbar{align-items:stretch;flex-direction:column}.select-trip{min-width:0}.itinerary-toolbar .button{align-self:flex-start}.list-toolbar{align-items:flex-start;flex-direction:column}.small-search{width:100%}.wrapped-poster{padding:23px}.wrapped-copy{margin:42px 0 25px}.wrapped-copy h2{font-size:41px}}
 @media(max-width:520px){.workspace-content{padding:22px 13px 45px}.topbar-crumb{display:none}.topbar-left{gap:9px}.topbar-left strong{font-size:11px}.demo-pill{font-size:7px;padding:6px 7px}.stats-grid{gap:9px}.stat-card{padding:13px}.stat-card>strong{font-size:22px}.trip-card-grid{grid-template-columns:1fr}.trip-card-image{height:175px}.form-two{grid-template-columns:1fr;gap:0}.wizard-card{padding:19px}.wizard-card h2{font-size:21px}.budget-stat-grid{grid-template-columns:1fr}.budget-stat:first-child{grid-column:auto}.donut-wrap{grid-template-columns:145px 1fr;gap:8px}.donut{width:135px;height:135px}.donut>div{width:88px;height:88px}.donut strong{font-size:13px}.legend-list{gap:8px}.legend-list span,.legend-list strong{font-size:8px}.saved-place-list{padding:0 12px}.saved-place-row{gap:10px}.saved-thumb{width:65px;height:58px}.saved-place-row h3{font-size:12px}.saved-place-row p{font-size:8px}.wrapped-stats strong{font-size:25px}.wrapped-destinations{gap:8px;flex-wrap:wrap}.danger-zone{align-items:flex-start;flex-direction:column}.danger-zone button{align-self:flex-start}.modal-card{padding:18px}.toast{left:13px;right:13px;bottom:12px;justify-content:center}}
 @media print{.app-sidebar,.workspace-topbar,.page-intro,.wrapped-toolbar,.toast{display:none!important}.workspace-shell,.workspace-main,.workspace-content{display:block;min-height:0;background:white}.wrapped-poster{max-width:100%;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* Follow-up UX fixes: persistent navigation, balanced workspace and Travel Wrapped poster */
+.app-sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sidebar-bottom{flex-shrink:0}
+.topbar-signout{display:inline-flex;align-items:center;gap:7px;border:1px solid #e4e9df;background:#fffefa;color:#607363;border-radius:30px;padding:8px 12px;font-size:9px;font-weight:700;cursor:pointer}
+.topbar-signout:hover{background:#edf3ec;color:var(--green)}
+.topbar-signout svg{font-size:12px}
+.wrapped-poster{width:100%;max-width:560px;min-height:680px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;background-size:cover;background-position:center 48%;padding:34px}
+.wrapped-poster:after{display:none}
+.wrapped-poster>*{position:relative;z-index:1}
+.wrapped-top{margin-bottom:auto}
+.wrapped-copy{margin:52px 0 32px}
+.wrapped-copy h2{font-size:clamp(38px,5vw,54px);max-width:440px}
+.wrapped-stats{margin-top:auto}
+.wrapped-destinations{flex-wrap:wrap}
+.sidebar-brand a{cursor:pointer}
+@media(max-width:780px){.topbar-signout{padding:7px 9px;font-size:8px}.wrapped-poster{max-width:520px;min-height:640px;padding:25px}.wrapped-copy{margin:42px 0 25px}}
+@media(max-width:520px){.topbar-signout{width:30px;height:30px;justify-content:center;padding:0}.topbar-signout span{display:none}.wrapped-poster{min-height:610px;aspect-ratio:auto;padding:22px}.wrapped-copy h2{font-size:39px}}
+@media print{.wrapped-poster{max-width:100%;min-height:0;aspect-ratio:4/5;background-size:cover;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* Travel Wrapped: photo-led portrait poster, without the washed-out full-card gradient */
+.wrapped-poster{max-width:560px;min-height:0;aspect-ratio:4/5;padding:0;display:flex;flex-direction:column;justify-content:stretch;overflow:hidden;background:#f3f2e9;color:var(--green)}
+.wrapped-poster:after{display:none}
+.wrapped-photo{min-height:350px;flex:1 1 52%;padding:28px 30px 25px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;background-size:cover;background-position:center 48%;position:relative;isolation:isolate;color:#fff}
+.wrapped-photo:before{content:"";position:absolute;inset:0;background:rgba(16,39,28,.30);z-index:-1}
+.wrapped-photo .wrapped-top{position:relative;z-index:1;color:rgba(255,255,255,.9)}
+.wrapped-photo .wrapped-copy{position:relative;z-index:1;margin:auto 0 0}
+.wrapped-photo .wrapped-copy h2{color:#fff;font-size:clamp(38px,5vw,52px);max-width:440px;text-shadow:0 2px 18px rgba(0,0,0,.12)}
+.wrapped-body{flex:1 1 48%;padding:22px 30px 25px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:#f3f2e9}
+.wrapped-body .wrapped-stats{border-color:#d9dfd5;padding:15px 0}
+.wrapped-body .wrapped-stats strong{color:#294c37}
+.wrapped-body .wrapped-stats span{color:#728174}
+.wrapped-body .wrapped-destinations{margin:6px 0}
+.wrapped-body .wrapped-destinations span{color:#869387}
+.wrapped-body .wrapped-destinations strong{color:#36533f}
+.wrapped-body>small{color:#899488;font-size:8px;margin:0}
+.wrapped-body>.button{align-self:flex-start;font-size:9px}
+@media(max-width:780px){.wrapped-poster{max-width:520px;min-height:0;aspect-ratio:4/5}.wrapped-photo{min-height:320px;padding:23px}.wrapped-body{padding:18px 23px 21px}}
+@media(max-width:520px){.wrapped-poster{aspect-ratio:auto}.wrapped-photo{min-height:300px;padding:21px}.wrapped-photo .wrapped-copy h2{font-size:39px}.wrapped-body{padding:18px 20px 20px}.wrapped-body .wrapped-stats strong{font-size:24px}}
+@media print{.wrapped-poster{max-width:100%;aspect-ratio:4/5;min-height:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrapped-photo{min-height:0}.wrapped-body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* Sign-in escape route back to public destination discovery */
+.auth-back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  width:max-content;
+  color:#607765;
+  font-size:11px;
+  font-weight:700;
+  margin:0 0 28px;
+  padding:8px 11px;
+  border:1px solid #e3e9df;
+  border-radius:999px;
+  background:#fffefa;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.auth-back-link svg{font-size:13px}
+.auth-back-link:hover{background:#edf3ec;border-color:#cbdac9;color:var(--green)}
+@media(max-width:780px){.auth-back-link{margin-bottom:25px}}

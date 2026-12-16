@@ -1,7 +1,7 @@
 name: Vcation build
 on:
   push:
-    branches: [main, vcation-mvp]
+    branches: [main, vcation-mvp, vcation-ux-fixes]
   pull_request:
     branches: [main]
 jobs:

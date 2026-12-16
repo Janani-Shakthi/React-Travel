@@ -63,8 +63,9 @@ const getTravelImage = (label, index = 0, suppliedImage = '') => {
     return normalized === name || normalized.includes(name) || name.includes(normalized);
   });
   if (match) return match.image;
-  const hash = Array.from(normalized).reduce((total, character) => total + character.charCodeAt(0), 0);
-  return travelImages[(hash + index) % travelImages.length];
+  // Use the card's position as the fallback so neighbouring unknown destinations
+  // do not collide on the same image hash.
+  return travelImages[Math.abs(index) % travelImages.length];
 };
 
 const navGroups = [
@@ -306,12 +307,40 @@ function ItineraryPage({ trips, currentTrip, selectedTrip, setSelectedTrip, vers
   const [selectedVersion, setSelectedVersion] = useState('');
   const version = versions.find(v=>v.id===selectedVersion) || versions.find(v=>v.active) || versions[0];
   const visible = draft || version;
+
+  const editVersion = () => {
+    if (!version) return;
+    setDraft({
+      ...version,
+      id: uid(),
+      title: version.title || `Itinerary for ${currentTrip?.destination || 'your trip'}`,
+      days: version.days.map(day => ({
+        ...day,
+        activities: day.activities.map(activity => ({ ...activity }))
+      })),
+      source: 'Edited saved itinerary'
+    });
+  };
+
+  const updateActivity = (dayNumber, activityIndex, field, value) => {
+    setDraft(previous => ({
+      ...previous,
+      days: previous.days.map(day => day.day !== dayNumber ? day : ({
+        ...day,
+        activities: day.activities.map((activity, index) =>
+          index === activityIndex ? { ...activity, [field]: value } : activity
+        )
+      }))
+    }));
+  };
+
   return <><PageIntro eyebrow="MAKE THE MOST OF YOUR DAYS" title="Itinerary Manager" description="Build a thoughtful rhythm for your trip, then adjust it as you go."/>
     <div className="itinerary-toolbar"><label className="select-trip">Choose a trip<select value={currentTrip?.id||''} onChange={e=>{setSelectedTrip(e.target.value);setDraft(null);setSelectedVersion('');}}><option value="">Select a trip</option>{trips.map(t=><option value={t.id} key={t.id}>{t.name} · {t.destination}</option>)}</select></label>{currentTrip&&<button className="button button-green" onClick={onGenerate}><FiRefreshCw/> {versions.length?'Generate new version':'Generate an itinerary'}</button>}</div>
-    {!currentTrip?<EmptyState title="Choose a trip first" text="Create a trip before building an itinerary." action={<span className="muted-small">Use My Trips → Create a trip</span>}/>:<div className="itinerary-layout"><section className="itinerary-main panel"><div className="panel-heading"><div><span className="eyebrow">{draft?'PREVIEW · NOT SAVED':'YOUR DAY-BY-DAY PLAN'}</span><h2>{visible?.title || currentTrip.destination}</h2></div>{draft&&<span className="draft-label">DRAFT</span>}</div>
-      {draft&&<div className="draft-callout">Review this starter plan before saving. Suggestions are not verified for current hours, prices or availability.</div>}
-      {visible ? <div className="day-list">{visible.days.map(day=><article className="day-card" key={day.day}><div className="day-heading"><span>DAY {String(day.day).padStart(2,'0')}</span><strong>{dateLabel(day.date,{weekday:'short',day:'numeric',month:'long'})}</strong></div>{day.activities.map((a,i)=><div className="activity-row" key={i}><span className="activity-time">{a.time}</span><div><strong>{a.title}</strong><p>{a.detail}</p><small>Suggested idea · verify locally before you go</small></div></div>)}</article>)}</div>:<EmptyState title="Your itinerary is waiting" text="Generate a starter plan for this trip. You can review it before saving." action={<button className="button button-green" onClick={onGenerate}>Generate itinerary <FiArrowUpRight/></button>}/>}
-      {draft&&<div className="wizard-actions"><button className="button button-outline-green" onClick={()=>setDraft(null)}>Discard draft</button><button className="button button-green" onClick={onSave}>Save as a version <FiCheck/></button></div>}
+    {!currentTrip?<EmptyState title="Choose a trip first" text="Create a trip before building an itinerary." action={<span className="muted-small">Use My Trips → Create a trip</span>}/>:<div className="itinerary-layout"><section className="itinerary-main panel">
+      <div className="panel-heading"><div className="itinerary-title-wrap"><span className="eyebrow">{draft?'EDITABLE DRAFT · NOT SAVED':'YOUR DAY-BY-DAY PLAN'}</span>{draft?<input className="itinerary-title-input" aria-label="Itinerary title" value={draft.title} onChange={e=>setDraft(previous=>({...previous,title:e.target.value}))}/>:<h2>{visible?.title || currentTrip.destination}</h2>}</div>{draft?<span className="draft-label">DRAFT</span>:version&&<button className="button button-outline-green itinerary-edit-button" onClick={editVersion}><FiEdit2/> Edit itinerary</button>}</div>
+      {draft&&<div className="draft-callout">You can edit activity names and notes below. Saving creates a new version and keeps previous versions intact. Suggestions are not verified for current hours, prices or availability.</div>}
+      {visible ? <div className="day-list">{visible.days.map(day=><article className="day-card" key={day.day}><div className="day-heading"><span>DAY {String(day.day).padStart(2,'0')}</span><strong>{dateLabel(day.date,{weekday:'short',day:'numeric',month:'long'})}</strong></div>{day.activities.map((a,i)=><div className="activity-row" key={i}><span className="activity-time">{a.time}</span><div className={draft?'activity-edit-fields':''}>{draft?<><input className="itinerary-edit-input" aria-label={`Day ${day.day} ${a.time} activity`} value={a.title} onChange={e=>updateActivity(day.day,i,'title',e.target.value)}/><textarea className="itinerary-edit-textarea" aria-label={`Day ${day.day} ${a.time} notes`} rows="2" value={a.detail} onChange={e=>updateActivity(day.day,i,'detail',e.target.value)}/></>:<><strong>{a.title}</strong><p>{a.detail}</p></>}<small>Suggested idea · verify locally before you go</small></div></div>)}</article>)}</div>:<EmptyState title="Your itinerary is waiting" text="Generate a starter plan for this trip. You can review it before saving." action={<button className="button button-green" onClick={onGenerate}>Generate itinerary <FiArrowUpRight/></button>}/>}
+      {draft&&<div className="wizard-actions"><button className="button button-outline-green" onClick={()=>setDraft(null)}>Discard draft</button><button className="button button-green" onClick={onSave}>Save as a new version <FiCheck/></button></div>}
     </section><aside className="itinerary-aside panel"><span className="eyebrow">TRIP SUMMARY</span><h3>{currentTrip.destination}</h3><div className="summary-line"><FiCalendar/>{dateLabel(currentTrip.startDate)} – {dateLabel(currentTrip.endDate)}</div><div className="summary-line"><FiUser/>{currentTrip.travellers} traveller(s)</div><div className="summary-line"><FiMapPin/>{currentTrip.startingLocation||'Starting location not set'}</div><div className="aside-divider"/><span className="eyebrow">SAVED VERSIONS</span>{versions.length?versions.map(v=><div className={`version-row ${v.active?'version-active':''}`} key={v.id}><button onClick={()=>{setSelectedVersion(v.id);setDraft(null);}}><strong>Version {v.version}</strong><small>{v.active?'Active version':new Date(v.savedAt).toLocaleDateString()}</small></button><div>{!v.active&&<button onClick={()=>onApply(v.id)} title="Make active"><FiCheck/></button>}<button onClick={()=>onDelete(v.id)} title="Delete version"><FiTrash2/></button></div></div>):<p className="muted-small">No saved versions yet.</p>}</aside></div>}
   </>;
 }
@@ -347,7 +376,9 @@ function WrappedPage({ trips }) {
   const completed=trips.filter(t=>t.status==='COMPLETED'&&new Date(t.startDate+'T00:00:00').getFullYear()===year);
   const days=completed.reduce((n,t)=>n+Math.max(1,Math.round((new Date(t.endDate)-new Date(t.startDate))/86400000)+1),0);
   const destinations=[...new Set(completed.map(t=>t.destination))];
-  return <><PageIntro eyebrow="A YEAR IN PLACES" title="Your Travel Wrapped" description="A little look back at the journeys you marked complete."/><div className="wrapped-toolbar"><label>Choose a year<select value={year} onChange={e=>setYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label><span>{year===thisYear?'Year-to-date preview':'Annual recap'}</span></div>
+  return <div className="wrapped-page">
+    <PageIntro eyebrow="A YEAR IN PLACES" title="Your Travel Wrapped" description="A little look back at the journeys you marked complete."/>
+    <div className="wrapped-toolbar"><label>Choose a year<select value={year} onChange={e=>setYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label><span>{year===thisYear?'Year-to-date preview':'Annual recap'}</span></div>
     {completed.length?<div className="wrapped-poster">
       <div className="wrapped-photo" style={{backgroundImage:`url(${mountain})`}}>
         <div className="wrapped-top"><span>VCATION · {year}</span><span>A YEAR IN PLACES</span></div>
@@ -360,7 +391,7 @@ function WrappedPage({ trips }) {
         <button className="button button-green" onClick={()=>window.print()}><FiDownload/> Print / save recap</button>
       </div>
     </div>:<EmptyState title={year===thisYear?'Your story is still unfolding':'No completed trips for this year'} text="When you mark a trip as completed, your real travel stats will appear here. No filler numbers, just your journeys." icon="✧"/>}
-  </>;
+  </div>;
 }
 
 function ProfilePage({ user, profileName, setProfileName, preferences, setPreferences, onSave, onDelete }) {

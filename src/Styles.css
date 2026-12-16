@@ -81,3 +81,65 @@
 .auth-back-link svg{font-size:13px}
 .auth-back-link:hover{background:#edf3ec;border-color:#cbdac9;color:var(--green)}
 @media(max-width:780px){.auth-back-link{margin-bottom:25px}}
+
+
+/* Itinerary editing controls */
+.itinerary-title-wrap{display:grid;gap:6px;min-width:0}
+.itinerary-edit-button{font-size:9px;padding:10px 13px;white-space:nowrap}
+.itinerary-title-input{width:min(100%,440px);height:38px;border:1px solid #dfe7dc;border-radius:8px;background:#fffefa;padding:0 11px;color:#304b39;font-family:var(--heading);font-size:17px;font-weight:700;outline:none}
+.activity-edit-fields{display:grid;gap:7px;min-width:0}
+.itinerary-edit-input,.itinerary-edit-textarea{width:100%;border:1px solid #e2e8de;border-radius:7px;background:#fffefa;padding:9px 11px;color:#344a39;font-family:var(--sans);font-size:10px;line-height:1.55;outline:none;resize:vertical}
+.itinerary-edit-input{font-weight:700}
+.itinerary-edit-textarea{min-height:54px;color:#758276}
+.itinerary-edit-input:focus,.itinerary-edit-textarea:focus,.itinerary-title-input:focus{border-color:#8ba98e;box-shadow:0 0 0 3px rgba(139,169,142,.14)}
+.itinerary-main .wizard-actions{margin-top:18px}
+@media(max-width:520px){.itinerary-title-input{font-size:15px}.itinerary-edit-button{font-size:8px;padding:8px 10px}}
+
+/* Travel Wrapped fits into one ordinary desktop viewport */
+.workspace-content:has(.wrapped-page){padding-top:19px;padding-bottom:18px}
+.wrapped-page{display:flex;flex-direction:column;gap:9px}
+.wrapped-page .page-intro{align-items:flex-end;flex-direction:row;gap:15px;margin-bottom:0}
+.wrapped-page .page-intro h1{font-size:27px;margin:5px 0 3px}
+.wrapped-page .page-intro p{font-size:10px}
+.wrapped-page .wrapped-toolbar{margin:0 0 1px;min-height:32px}
+.wrapped-page .wrapped-toolbar label{font-size:9px}
+.wrapped-page .wrapped-toolbar select{height:31px;font-size:9px}
+.wrapped-page .wrapped-poster{width:min(360px,100%);max-width:360px;min-height:0;height:auto;aspect-ratio:4/5;margin:0 auto;padding:0;flex:none}
+.wrapped-page .wrapped-photo{min-height:0;flex:0 0 43%;padding:18px 21px 16px;gap:10px}
+.wrapped-page .wrapped-photo .wrapped-copy{margin:auto 0 0}
+.wrapped-page .wrapped-photo .wrapped-copy h2{font-size:clamp(27px,3vw,34px);line-height:1.02;letter-spacing:-1.4px}
+.wrapped-page .wrapped-photo .eyebrow{font-size:7px;letter-spacing:1.4px}
+.wrapped-page .wrapped-top{font-size:7px;letter-spacing:1.1px}
+.wrapped-page .wrapped-body{flex:1 1 57%;padding:12px 21px 15px;gap:7px}
+.wrapped-page .wrapped-body .wrapped-stats{padding:9px 0;margin:0}
+.wrapped-page .wrapped-body .wrapped-stats strong{font-size:23px}
+.wrapped-page .wrapped-body .wrapped-stats span{font-size:7px}
+.wrapped-page .wrapped-destinations{gap:12px;margin:2px 0}
+.wrapped-page .wrapped-destinations span{font-size:7px}
+.wrapped-page .wrapped-destinations strong{font-size:8px}
+.wrapped-page .wrapped-body>small{font-size:7px;line-height:1.35}
+.wrapped-page .wrapped-body>.button{padding:9px 12px;font-size:8px}
+.wrapped-page>.empty-state{padding:18px 12px}
+@media(max-height:760px) and (min-width:781px){
+  .workspace-content:has(.wrapped-page){padding-top:12px;padding-bottom:10px}
+  .wrapped-page{gap:5px}
+  .wrapped-page .page-intro h1{font-size:23px}
+  .wrapped-page .wrapped-poster{width:min(320px,100%);max-width:320px}
+}
+@media(max-width:780px){
+  .workspace-content:has(.wrapped-page){padding-top:18px;padding-bottom:28px}
+  .wrapped-page .page-intro{align-items:flex-start;flex-direction:column;gap:5px}
+  .wrapped-page .wrapped-poster{width:min(360px,100%);max-width:360px}
+}
+@media(max-width:520px){
+  .wrapped-page .page-intro h1{font-size:25px}
+  .wrapped-page .wrapped-poster{width:min(340px,100%)}
+  .wrapped-page .wrapped-photo{padding:16px 18px 14px}
+  .wrapped-page .wrapped-photo .wrapped-copy h2{font-size:29px}
+  .wrapped-page .wrapped-body{padding:10px 18px 13px}
+  .wrapped-page .wrapped-body .wrapped-stats strong{font-size:21px}
+}
+@media print{
+  .wrapped-page .wrapped-poster{width:360px;max-width:100%;aspect-ratio:4/5}
+  .wrapped-page .wrapped-photo,.wrapped-page .wrapped-body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   FiHome, FiCompass, FiMap, FiPlus, FiCalendar, FiDollarSign, FiBookmark,
   FiAward, FiUser, FiLogOut, FiSearch, FiArrowUpRight, FiTrash2, FiEdit2,
-  FiCheck, FiX, FiDownload, FiRefreshCw, FiClock, FiMapPin, FiHeart,
-  FiMenu, FiChevronDown, FiMoreHorizontal, FiSend, FiCheckCircle
+  FiCheck, FiX, FiDownload, FiRefreshCw, FiMapPin,
+  FiMenu, FiChevronDown, FiCheckCircle
 } from 'react-icons/fi';
 import hero from '../assets/2.jpg';
 import paris from '../assets/3.jpg';
@@ -16,6 +16,7 @@ import kyoto from '../assets/img.jpg';
 
 const STORAGE_KEY = 'vcation.demo.data.v1';
 const SESSION_KEY = 'vcation.demo.session.v1';
+const EMPTY_EXPENSES = [];
 const todayISO = () => new Date().toLocaleDateString('en-CA');
 const tomorrowISO = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('en-CA'); };
 const uid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `vc-${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -115,7 +116,7 @@ function Workspace({ user, onLogout }) {
   }, [toast]);
 
   const trips = data.trips || [];
-  const expenses = data.expenses || [];
+  const expenses = data.expenses || EMPTY_EXPENSES;
   const savedPlaces = data.savedPlaces || [];
   const currentTrip = trips.find(t => t.id === selectedTrip) || trips[0] || null;
   const activeItineraries = currentTrip ? (data.itineraries?.[currentTrip.id] || []) : [];
@@ -197,7 +198,7 @@ function Workspace({ user, onLogout }) {
     <div className="workspace-main">
       <header className="workspace-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><FiMenu/></button><div><span className="topbar-crumb">Workspace /</span><strong>{activeTitle}</strong></div></div><div className="topbar-right"><span className="demo-pill">DEMO DATA</span><button className="topbar-profile" onClick={() => setSection('profile')}><span className="avatar-small">{(user.name || 'D').slice(0,1).toUpperCase()}</span><span>{user.name}</span><FiChevronDown/></button></div></header>
       <main className="workspace-content">
-        {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} expenses={expenses} go={setSection}/>}
+        {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} go={setSection}/>}
         {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onComplete={id => { update({ trips: trips.map(t => t.id === id ? { ...t, status: 'COMPLETED' } : t) }); setToast('Trip marked as completed.'); }} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
         {section === 'create' && <CreateTripPage onCreate={addTrip} editingTrip={editingTrip} onUpdate={updateTrip} onCancel={() => { setEditingTrip(null); setSection('trips'); }}/>}
         {section === 'itineraries' && <ItineraryPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} versions={activeItineraries} draft={draft} setDraft={setDraft} onGenerate={generateItinerary} onSave={saveItinerary} onApply={versionId => { setData(prev => ({ ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: (prev.itineraries[currentTrip.id] || []).map(v => ({ ...v, active: v.id === versionId })) } })); setToast('Selected itinerary version is now active.'); }} onDelete={versionId => { if (window.confirm('Delete this itinerary version?')) setData(prev => ({ ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: (prev.itineraries[currentTrip.id] || []).filter(v => v.id !== versionId) } })); }}/>}
@@ -219,10 +220,9 @@ function PageIntro({ eyebrow, title, description, action, children }) {
 function StatCard({ label, value, note, icon: Icon }) { return <div className="stat-card"><div className="stat-icon"><Icon/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>; }
 function EmptyState({ title, text, action, icon = '✳' }) { return <div className="empty-state"><span className="empty-illustration">{icon}</span><h3>{title}</h3><p>{text}</p>{action}</div>; }
 
-function Dashboard({ user, trips, savedPlaces, expenses, go }) {
+function Dashboard({ user, trips, savedPlaces, go }) {
   const upcoming = trips.filter(t => t.status !== 'COMPLETED' && t.endDate >= todayISO());
   const completed = trips.filter(t => t.status === 'COMPLETED');
-  const spend = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
   return <><PageIntro eyebrow="YOUR TRAVEL SPACE" title={`A little more room to wander, ${(user.name || 'traveller').split(' ')[0]}.`} description="Your trips, plans and little travel details — all together." action={<button className="button button-green" onClick={() => go('create')}><FiPlus/> Plan a new trip</button>}/>
     <div className="stats-grid"><StatCard label="Trips planned" value={trips.length} note="Your journeys in one place" icon={FiMap}/><StatCard label="Places explored" value={new Set(completed.map(t => t.destination)).size} note="From completed trips" icon={FiCompass}/><StatCard label="Travel days" value={completed.reduce((n,t)=>n+Math.max(1,Math.round((new Date(t.endDate)-new Date(t.startDate))/86400000)+1),0)} note="Based on completed trips" icon={FiCalendar}/><StatCard label="Saved places" value={savedPlaces.length} note="Ideas for another day" icon={FiBookmark}/></div>
     <div className="dashboard-grid"><section className="panel trips-panel"><div className="panel-heading"><div><span className="eyebrow">COMING UP</span><h2>Your trips</h2></div><button className="quiet-link" onClick={() => go('trips')}>View all <FiArrowUpRight/></button></div>

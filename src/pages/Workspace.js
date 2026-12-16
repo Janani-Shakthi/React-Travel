@@ -347,7 +347,18 @@ function WrappedPage({ trips }) {
   const days=completed.reduce((n,t)=>n+Math.max(1,Math.round((new Date(t.endDate)-new Date(t.startDate))/86400000)+1),0);
   const destinations=[...new Set(completed.map(t=>t.destination))];
   return <><PageIntro eyebrow="A YEAR IN PLACES" title="Your Travel Wrapped" description="A little look back at the journeys you marked complete."/><div className="wrapped-toolbar"><label>Choose a year<select value={year} onChange={e=>setYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label><span>{year===thisYear?'Year-to-date preview':'Annual recap'}</span></div>
-    {completed.length?<div className="wrapped-poster" style={{backgroundImage:`linear-gradient(112deg,rgba(18,49,35,.88),rgba(25,62,44,.60)),url(${mountain})`}}><div className="wrapped-top"><span>VCATION · {year}</span><span>A YEAR IN PLACES</span></div><div className="wrapped-copy"><span className="eyebrow eyebrow-light">YOU MADE TIME TO WANDER</span><h2>A year of<br/><em>getting out there.</em></h2></div><div className="wrapped-stats"><div><strong>{String(completed.length).padStart(2,'0')}</strong><span>Trips completed</span></div><div><strong>{String(destinations.length).padStart(2,'0')}</strong><span>Places visited</span></div><div><strong>{String(days).padStart(2,'0')}</strong><span>Travel days</span></div></div><div className="wrapped-destinations">{destinations.slice(0,3).map((d,i)=><div key={d}><span>0{i+1}</span><strong>{d}</strong></div>)}</div><small>Based only on trips you marked completed. Private browser preview.</small><button className="button button-light" onClick={()=>window.print()}><FiDownload/> Print / save recap</button></div>:<EmptyState title={year===thisYear?'Your story is still unfolding':'No completed trips for this year'} text="When you mark a trip as completed, your real travel stats will appear here. No filler numbers, just your journeys." icon="✧"/>}
+    {completed.length?<div className="wrapped-poster">
+      <div className="wrapped-photo" style={{backgroundImage:`url(${mountain})`}}>
+        <div className="wrapped-top"><span>VCATION · {year}</span><span>A YEAR IN PLACES</span></div>
+        <div className="wrapped-copy"><span className="eyebrow eyebrow-light">YOU MADE TIME TO WANDER</span><h2>A year of<br/><em>getting out there.</em></h2></div>
+      </div>
+      <div className="wrapped-body">
+        <div className="wrapped-stats"><div><strong>{String(completed.length).padStart(2,'0')}</strong><span>Trips completed</span></div><div><strong>{String(destinations.length).padStart(2,'0')}</strong><span>Places visited</span></div><div><strong>{String(days).padStart(2,'0')}</strong><span>Travel days</span></div></div>
+        <div className="wrapped-destinations">{destinations.slice(0,3).map((d,i)=><div key={d}><span>0{i+1}</span><strong>{d}</strong></div>)}</div>
+        <small>Based only on trips you marked completed. Private browser preview.</small>
+        <button className="button button-green" onClick={()=>window.print()}><FiDownload/> Print / save recap</button>
+      </div>
+    </div>:<EmptyState title={year===thisYear?'Your story is still unfolding':'No completed trips for this year'} text="When you mark a trip as completed, your real travel stats will appear here. No filler numbers, just your journeys." icon="✧"/>}
   </>;
 }
 

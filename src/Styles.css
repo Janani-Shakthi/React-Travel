@@ -38,3 +38,25 @@
 @media(max-width:780px){.topbar-signout{padding:7px 9px;font-size:8px}.wrapped-poster{max-width:520px;min-height:640px;padding:25px}.wrapped-copy{margin:42px 0 25px}}
 @media(max-width:520px){.topbar-signout{width:30px;height:30px;justify-content:center;padding:0}.topbar-signout span{display:none}.wrapped-poster{min-height:610px;aspect-ratio:auto;padding:22px}.wrapped-copy h2{font-size:39px}}
 @media print{.wrapped-poster{max-width:100%;min-height:0;aspect-ratio:4/5;background-size:cover;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* Travel Wrapped: photo-led portrait poster, without the washed-out full-card gradient */
+.wrapped-poster{max-width:560px;min-height:0;aspect-ratio:4/5;padding:0;display:flex;flex-direction:column;justify-content:stretch;overflow:hidden;background:#f3f2e9;color:var(--green)}
+.wrapped-poster:after{display:none}
+.wrapped-photo{min-height:350px;flex:1 1 52%;padding:28px 30px 25px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;background-size:cover;background-position:center 48%;position:relative;isolation:isolate;color:#fff}
+.wrapped-photo:before{content:"";position:absolute;inset:0;background:rgba(16,39,28,.30);z-index:-1}
+.wrapped-photo .wrapped-top{position:relative;z-index:1;color:rgba(255,255,255,.9)}
+.wrapped-photo .wrapped-copy{position:relative;z-index:1;margin:auto 0 0}
+.wrapped-photo .wrapped-copy h2{color:#fff;font-size:clamp(38px,5vw,52px);max-width:440px;text-shadow:0 2px 18px rgba(0,0,0,.12)}
+.wrapped-body{flex:1 1 48%;padding:22px 30px 25px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:#f3f2e9}
+.wrapped-body .wrapped-stats{border-color:#d9dfd5;padding:15px 0}
+.wrapped-body .wrapped-stats strong{color:#294c37}
+.wrapped-body .wrapped-stats span{color:#728174}
+.wrapped-body .wrapped-destinations{margin:6px 0}
+.wrapped-body .wrapped-destinations span{color:#869387}
+.wrapped-body .wrapped-destinations strong{color:#36533f}
+.wrapped-body>small{color:#899488;font-size:8px;margin:0}
+.wrapped-body>.button{align-self:flex-start;font-size:9px}
+@media(max-width:780px){.wrapped-poster{max-width:520px;min-height:0;aspect-ratio:4/5}.wrapped-photo{min-height:320px;padding:23px}.wrapped-body{padding:18px 23px 21px}}
+@media(max-width:520px){.wrapped-poster{aspect-ratio:auto}.wrapped-photo{min-height:300px;padding:21px}.wrapped-photo .wrapped-copy h2{font-size:39px}.wrapped-body{padding:18px 20px 20px}.wrapped-body .wrapped-stats strong{font-size:24px}}
+@media print{.wrapped-poster{max-width:100%;aspect-ratio:4/5;min-height:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrapped-photo{min-height:0}.wrapped-body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

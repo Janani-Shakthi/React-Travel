@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiHome, FiCompass, FiMap, FiPlus, FiCalendar, FiDollarSign, FiBookmark,
   FiAward, FiUser, FiLogOut, FiSearch, FiArrowUpRight, FiTrash2, FiEdit2,
-  FiCheck, FiX, FiDownload, FiRefreshCw, FiMapPin,
+  FiCheck, FiX, FiDownload, FiRefreshCw, FiMapPin, FiArrowLeft,
   FiMenu, FiChevronDown, FiCheckCircle
 } from 'react-icons/fi';
 import hero from '../assets/2.jpg';
@@ -106,6 +106,7 @@ function AuthPage({ onEnter }) {
     <div className="auth-form-side">
       <Link to="/" className="auth-mobile-brand">Vcation</Link>
       <div className="auth-form-wrap">
+        <Link to="/explore" className="auth-back-link"><FiArrowLeft/> Back to Explore</Link>
         <span className="eyebrow">{mode === 'register' ? 'START YOUR JOURNEY' : 'WELCOME BACK'}</span>
         <h2>{mode === 'register' ? 'Create your space.' : 'Your journeys, together.'}</h2>
         <p className="auth-subtitle">Sign in to keep your travel plans in one place.</p>

@@ -60,3 +60,24 @@
 @media(max-width:780px){.wrapped-poster{max-width:520px;min-height:0;aspect-ratio:4/5}.wrapped-photo{min-height:320px;padding:23px}.wrapped-body{padding:18px 23px 21px}}
 @media(max-width:520px){.wrapped-poster{aspect-ratio:auto}.wrapped-photo{min-height:300px;padding:21px}.wrapped-photo .wrapped-copy h2{font-size:39px}.wrapped-body{padding:18px 20px 20px}.wrapped-body .wrapped-stats strong{font-size:24px}}
 @media print{.wrapped-poster{max-width:100%;aspect-ratio:4/5;min-height:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrapped-photo{min-height:0}.wrapped-body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* Sign-in escape route back to public destination discovery */
+.auth-back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  width:max-content;
+  color:#607765;
+  font-size:11px;
+  font-weight:700;
+  margin:0 0 28px;
+  padding:8px 11px;
+  border:1px solid #e3e9df;
+  border-radius:999px;
+  background:#fffefa;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.auth-back-link svg{font-size:13px}
+.auth-back-link:hover{background:#edf3ec;border-color:#cbdac9;color:var(--green)}
+@media(max-width:780px){.auth-back-link{margin-bottom:25px}}

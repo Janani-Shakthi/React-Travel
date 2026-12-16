@@ -1,0 +1,25 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: vcation-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/vcation?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+vcation:
+  security:
+    token-secret: ${VCATION_TOKEN_SECRET:local-development-secret-change-before-deploy-2026}
+    token-hours: 24
+  cors:
+    allowed-origins: ${VCATION_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,https://janani-shakthi.github.io}

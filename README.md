@@ -2,65 +2,64 @@
 
 **Discover places. Plan journeys. Manage budgets. Keep memories.**
 
-Vcation is a travel discovery and planning application being developed as a full-stack portfolio project.
+Vcation is a travel planning portfolio project built with React, Java, Spring Boot and MySQL.
 
-## Current status
+## Current project status
 
-This repository currently contains the first frontend foundation:
+This repository contains two related parts:
 
-- Responsive Vcation landing page
-- Destination discovery page
-- Category filters and destination search
-- Travel Collections preview
-- Reusable navigation and footer components
-- React Router navigation
-- Responsive desktop, tablet and mobile layouts
+### Frontend
 
-The full product is planned to include trip management, AI-assisted itinerary generation with a rule-based fallback, itinerary version history, budget and expense tracking, saved places and Travel Wrapped.
+- Responsive public landing page and destination discovery page.
+- Search and category filtering for destination inspiration.
+- Interactive workspace preview with a browser-local demo profile.
+- Trip creation/editing, trip status, itinerary draft and saved versions.
+- Expense tracking and category spending breakdown.
+- Saved places, travel preferences and Travel Wrapped recap.
+- The public GitHub Pages site runs the frontend in browser-demo mode. Demo data stays in the current browser and is not shared between devices or users.
 
-## Tech stack
+### Backend API
 
-- React 18
-- React Router 6
-- CSS
-- Planned backend: Java and Spring Boot
-- Planned database: MySQL
+- Spring Boot 4.2 / Java 25 API source under `backend/`.
+- MySQL persistence via Spring Data JPA.
+- BCrypt password hashing and signed bearer access tokens.
+- User-scoped endpoints for trips, itinerary versions, expenses, saved places and profile data.
+- Rule-based itinerary generation with clear availability/pricing caveats.
 
-## Run locally
+The frontend demo is not yet connected to a hosted API. The backend source needs to be configured with a MySQL database and deployed before the app can provide persistent multi-device accounts.
+
+## Run the frontend locally
 
 Requirements: Node.js and npm.
 
-Run `npm install`, then `npm start`. The development server opens at `http://localhost:3000`.
+```bash
+npm install
+npm start
+```
 
-Create a production build with `npm run build`.
+Open `http://localhost:3000/React-Travel/` when using the GitHub Pages base path locally, or follow the local address printed by React.
 
-## Project structure
+Create the production bundle with `npm run build`. Publish the current frontend to GitHub Pages with `npm run deploy`.
 
-- `src/assets/`: destination photography used by the current UI
-- `src/components/`: shared navigation and footer
-- `src/pages/`: Home and Explore pages
-- `src/App.js`: application routes
-- `src/index.js`: React entry point
-- `src/Styles.css`: global design system and responsive styles
+## Run the backend locally
 
-## Development roadmap
+Requirements: JDK 25, Maven 3.6.3+, and MySQL 8+.
 
-1. Frontend foundation and destination discovery
-2. Authentication and user profile
-3. Trip management
-4. AI itinerary generation and version history
-5. Budget and expense management
-6. Saved places
-7. Travel Wrapped
-8. Backend integration, testing and public demo deployment
+1. Create a MySQL database named `vcation`.
+2. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `VCATION_TOKEN_SECRET`, and `VCATION_ALLOWED_ORIGINS`.
+3. From `backend/`, run `mvn spring-boot:run`.
+4. Check `http://localhost:8080/api/v1/health`.
 
-## Notes
+See [backend/README.md](backend/README.md) for the endpoints and security configuration.
 
-- This is an actively developed portfolio project; not all planned features are implemented yet.
-- Destination images currently carried over from the starter project need their original licence/source information verified before public production deployment.
-- The approved master Vcation logo asset has not yet been added. The current wordmark is a temporary text treatment and must be replaced with the exact approved brand asset when supplied.
-- No API keys or production credentials belong in this repository.
+## Roadmap and external integrations not included yet
 
-## Author
+Email verification and password reset delivery, Google OAuth, external AI itinerary provider, live travel prices/hours, image/receipt object storage, real production backend deployment, and browser-demo-to-API integration still require credentials, provider decisions, testing and deployment configuration.
 
-Janani S
+## Brand and media notes
+
+The approved master Vcation logo asset has not yet been added; the text wordmark remains temporary until the approved asset is supplied. Destination photography is carried over from the starter project; original source/licence information must be verified before production use.
+
+## Security note
+
+Do not put database passwords, token secrets or API keys in this repository. Rotate any secrets accidentally committed. The local token secret is for development only.

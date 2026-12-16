@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vcation</title>
+  <script>
+    (function () {
+      var base = '/React-Travel/';
+      var path = window.location.pathname.indexOf(base) === 0
+        ? window.location.pathname.slice(base.length)
+        : '';
+      var query = window.location.search ? '&' + window.location.search.slice(1) : '';
+      var hash = window.location.hash || '';
+      window.location.replace(base + '?/' + path.replace(/&/g, '~and~') + query.replace(/&/g, '~and~') + hash);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

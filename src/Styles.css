@@ -143,3 +143,127 @@
   .wrapped-page .wrapped-poster{width:360px;max-width:100%;aspect-ratio:4/5}
   .wrapped-page .wrapped-photo,.wrapped-page .wrapped-body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+
+/* Readability pass: raise secondary text contrast and minimum workspace type sizes */
+.workspace-shell{
+  color:#26392d;
+  font-size:14px;
+}
+.sidebar-user strong{font-size:12px;color:#34483a}
+.sidebar-user small{font-size:10px;color:#66756a}
+.nav-group-label{font-size:9px;color:#65766a;letter-spacing:1.55px}
+.side-link{font-size:12px;color:#58695d}
+.side-link svg{font-size:16px}
+.sidebar-tip strong{font-size:11px;color:#31533b}
+.sidebar-tip p{font-size:10px;color:#5f7063;line-height:1.65}
+.sidebar-version{font-size:8px;color:#778579}
+.topbar-crumb{font-size:10px;color:#68786d}
+.topbar-left strong{font-size:13px;color:#294a35}
+.demo-pill{font-size:9px;color:#617249}
+.topbar-profile{font-size:11px;color:#45594a}
+.topbar-signout{font-size:10px;color:#4e6654}
+.page-intro .eyebrow,.panel .eyebrow{font-size:9px;color:#617667;letter-spacing:1.65px}
+.page-intro h1{font-size:36px;color:#243d2e;letter-spacing:-1.5px}
+.page-intro p{font-size:13px;color:#5c6c60;line-height:1.7}
+.stat-card>span{font-size:12px;color:#5d6d61}
+.stat-card>strong{font-size:28px;color:#294a35}
+.stat-card>small{font-size:10px;color:#657468}
+.panel-heading h2,.quick-actions h2{font-size:21px;color:#2a4332}
+.quiet-link{font-size:11px;color:#315b3c}
+.upcoming-copy strong{font-size:13px;color:#304936}
+.upcoming-copy span,.upcoming-copy small{font-size:10px;color:#5f7063}
+.status-tag{font-size:9px;color:#31583b}
+.welcome-panel h2{font-size:24px;color:#244831}
+.welcome-panel p{font-size:11px;color:#596b5e;line-height:1.7}
+.quick-actions>button strong{font-size:11px;color:#34513b}
+.quick-actions>button small{font-size:10px;color:#657468}
+.empty-state h3{font-size:17px;color:#2f4a36}
+.empty-state p{font-size:12px;color:#5d6d61;line-height:1.7}
+.muted-small{font-size:11px;color:#637267}
+.tab-list button{font-size:10px;color:#5d6e61}
+.trip-card-dates{font-size:10px;color:#5d6d61}
+.trip-card-body h3{font-size:16px;color:#2c4533}
+.trip-card-body p{font-size:10px;color:#5e6e61}
+.trip-card-footer>button{font-size:10px}
+.trip-status{font-size:8px}
+.select-trip{font-size:10px;color:#5b6d60}
+.select-trip select{font-size:12px;color:#2c4433}
+.step-indicator,.draft-label{font-size:10px;color:#506c53}
+.wizard-card h2{font-size:25px;color:#284531}
+.wizard-card>p{font-size:12px;color:#5e6f62;line-height:1.7}
+.wizard-card label{font-size:12px;color:#405846}
+.wizard-card input,.wizard-card select{font-size:13px;color:#293f31}
+.form-two label{font-size:12px;color:#46594b}
+.interest-pills button{font-size:10px;color:#5a6c5d}
+.review-card span{font-size:12px;color:#3e5544}
+.review-card small{font-size:10px;color:#5e7062}
+.wizard-aside h3{font-size:21px;color:#2a4a34}
+.wizard-aside>p,.wizard-aside-step{font-size:11px;color:#526b56}
+.itinerary-main .panel-heading h2{font-size:21px;color:#294433}
+.day-heading span{font-size:9px;color:#3d6045}
+.day-heading strong{font-size:12px;color:#344b39}
+.activity-time{font-size:11px;color:#536b58}
+.activity-row strong{font-size:12px;color:#2f4835}
+.activity-row p{font-size:11px;color:#5e7062;line-height:1.6}
+.activity-row small{font-size:10px;color:#66786a}
+.draft-callout{font-size:10px;color:#6a603d;line-height:1.65}
+.itinerary-aside h3{font-size:20px;color:#2d4a35}
+.summary-line{font-size:11px;color:#53695a}
+.version-row strong{font-size:10px;color:#35513b}
+.version-row small{font-size:9px;color:#657669}
+.budget-stat span{font-size:11px;color:#5c6e60}
+.budget-stat>strong{font-size:24px;color:#2d4d36}
+.budget-stat small{font-size:10px;color:#5e7062}
+.budget-stat>button{font-size:9px}
+.legend-list span{font-size:10px;color:#526658}
+.legend-list strong{font-size:10px;color:#344f3a}
+.expense-row>div strong{font-size:10px;color:#344b39}
+.expense-row small{font-size:9px;color:#647669}
+.expense-row>strong{font-size:10px;color:#314b37}
+.saved-place-row .eyebrow{font-size:8px;color:#617768}
+.saved-place-row h3{font-size:15px;color:#304a37}
+.saved-place-row p{font-size:10px;color:#5c6e61}
+.wrapped-toolbar label{font-size:10px;color:#526657}
+.wrapped-toolbar>span{font-size:10px;color:#647467}
+.wrapped-body .wrapped-stats span{font-size:9px;color:#536a58}
+.wrapped-body .wrapped-destinations span{font-size:8px;color:#657a69}
+.wrapped-body .wrapped-destinations strong{font-size:9px;color:#2f4d37}
+.wrapped-body>small{font-size:8px;color:#617267;line-height:1.5}
+.wrapped-page .page-intro p{font-size:11px;color:#5e7062}
+.wrapped-page .wrapped-top{font-size:8px;color:#fff}
+.wrapped-page .wrapped-photo .eyebrow{font-size:8px}
+.wrapped-page .wrapped-body .wrapped-stats span{font-size:8px}
+.wrapped-page .wrapped-body .wrapped-destinations span{font-size:8px}
+.wrapped-page .wrapped-body .wrapped-destinations strong{font-size:9px}
+.wrapped-page .wrapped-body>small{font-size:8px}
+.profile-layout h2{font-size:20px;color:#304b37}
+.profile-layout label{font-size:11px;color:#506456}
+.profile-layout input,.profile-layout select{font-size:12px;color:#2f4535}
+.profile-layout .muted-small{font-size:10px;color:#5e7062}
+.danger-zone strong{font-size:12px;color:#965344}
+.danger-zone p{font-size:10px;color:#806a63;line-height:1.6}
+.auth-form label{font-size:12px;color:#405846}
+.auth-form input{font-size:13px;color:#293f31}
+.auth-subtitle{font-size:14px;color:#5f7063}
+.auth-switch{font-size:13px;color:#5d6f62}
+.demo-note{font-size:11px;color:#52675a;line-height:1.65}
+.demo-enter{font-size:13px;color:#294e36}
+.form-error{font-size:11px;color:#a64032}
+.small-search input{font-size:11px;color:#2d4535}
+.small-search input::placeholder{color:#78877d}
+@media(max-width:780px){
+  .page-intro h1{font-size:32px}
+  .stat-card>span{font-size:11px}
+  .stat-card>small{font-size:10px}
+  .activity-row p{font-size:11px}
+}
+@media(max-width:520px){
+  .page-intro h1{font-size:29px}
+  .page-intro p{font-size:12px}
+  .side-link{font-size:12px}
+  .stat-card>strong{font-size:25px}
+  .activity-row{grid-template-columns:64px 1fr}
+  .activity-row strong{font-size:11px}
+  .activity-row p{font-size:10px}
+}

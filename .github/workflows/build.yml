@@ -1,7 +1,7 @@
 name: Vcation build
 on:
   push:
-    branches: [main, vcation-mvp, vcation-ux-fixes, vcation-itinerary-wrap-image-polish]
+    branches: [main, vcation-mvp, vcation-ux-fixes, vcation-itinerary-wrap-image-polish, vcation-readability-pass]
   pull_request:
     branches: [main]
 jobs:

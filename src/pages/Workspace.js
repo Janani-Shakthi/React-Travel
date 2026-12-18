@@ -21,7 +21,7 @@ import lake from '../assets/12.jpg';
 import coastalVillage from '../assets/j7.jpg';
 import nightMarket from '../assets/night.jpg';
 import { API_CONFIGURED, apiRequest, mapApiTrip, mapApiExpense, mapApiSavedPlace, mapApiItinerary } from '../services/api';
-import './demo.css';
+import '../demo.css';
 import { createDemoData } from '../services/demoData';
 
 const STORAGE_KEY = 'vcation.demo.data.v1';

@@ -34,6 +34,15 @@ services:
       VCATION_AI_ENABLED: ${VCATION_AI_ENABLED:-false}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      VCATION_MAIL_ENABLED: ${VCATION_MAIL_ENABLED:-false}
+      VCATION_MAIL_FROM: ${VCATION_MAIL_FROM:-}
+      VCATION_PUBLIC_URL: ${VCATION_PUBLIC_URL:-https://janani-shakthi.github.io/React-Travel}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
     ports:
       - "127.0.0.1:8080:8080"
 
@@ -44,7 +53,7 @@ services:
     depends_on:
       - api
     environment:
-      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env to a hostname pointing at this server}
+      API_DOMAIN: ${API_DOMAIN:-}
     ports:
       - "80:80"
       - "443:443"

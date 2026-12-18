@@ -3,6 +3,17 @@ server:
 spring:
   application:
     name: vcation-api
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/vcation?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${DB_USERNAME:root}
@@ -27,3 +38,7 @@ vcation:
     enabled: ${VCATION_AI_ENABLED:false}
     api-key: ${OPENAI_API_KEY:}
     model: ${OPENAI_MODEL:gpt-6-luna}
+  mail:
+    enabled: ${VCATION_MAIL_ENABLED:false}
+    from: ${VCATION_MAIL_FROM:}
+    public-url: ${VCATION_PUBLIC_URL:https://janani-shakthi.github.io/React-Travel}

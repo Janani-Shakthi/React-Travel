@@ -81,7 +81,19 @@ The frontend will then compile in connected-account mode. If the variable is emp
 
 The backend `VCATION_ALLOWED_ORIGINS` value must include exactly `https://janani-shakthi.github.io`. Add other trusted origins only when you need them.
 
-## 5. Check the connected flow
+## 5. Optional password recovery email
+
+Password-reset links use SMTP and are disabled by default. To enable them on the backend, configure:
+
+- `VCATION_MAIL_ENABLED=true`
+- `VCATION_MAIL_FROM` — a sender address approved by your mail provider
+- `VCATION_PUBLIC_URL=https://janani-shakthi.github.io/React-Travel`
+- `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`
+- `MAIL_SMTP_AUTH=true`, `MAIL_SMTP_STARTTLS=true`
+
+The API stores only a SHA-256 hash of the reset token. Each link can be used once and expires after 30 minutes. Forgot-password requests return a generic response to avoid revealing whether an email is registered. Test mail delivery before enabling this feature for accounts.
+
+## 6. Check the connected flow
 
 - Register a new account.
 - Sign out and sign back in using the same credentials.
@@ -94,7 +106,7 @@ The backend `VCATION_ALLOWED_ORIGINS` value must include exactly `https://janani
 - Mark a trip complete and check Travel Wrapped.
 - Delete a test account only after verifying that the data is test data.
 
-## 6. Backups and operations
+## 7. Backups and operations
 
 The MySQL data directory is held in the Docker named volume `vcation_mysql_data`. A volume is persistent across container rebuilds, but it is not a backup. Schedule encrypted database dumps to storage outside this VM and test restoring one before using real personal data.
 

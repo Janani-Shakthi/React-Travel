@@ -1,122 +1,107 @@
 # Vcation deployment guide
 
-## Recommended no-monthly-fee portfolio deployment
+## Recommended portfolio setup: static public demo
 
-The current static site remains on GitHub Pages. For the Java API and MySQL, the project includes a Docker Compose stack suitable for an Oracle Cloud Infrastructure Always Free Ampere A1 virtual machine.
+The simplest no-cloud-infrastructure demo is the existing GitHub Pages deployment:
 
-OCI's current Always Free documentation lists A1 usage equivalent to 2 OCPUs and 12 GB memory for an Always Free tenancy, plus 200 GB of block volume capacity shared across boot/data volumes. Availability depends on the home region and host capacity; idle Always Free instances may be reclaimed under OCI's published policy. Read the current terms before relying on it for an interview demo:
+**https://janani-shakthi.github.io/React-Travel/**
 
-- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+The site is a React static build. Visitors choose **Explore with a demo profile** and can try the workspace without creating an account or connecting to a backend.
 
-This is self-managed MySQL on a VM, not managed MySQL HeatWave. You are responsible for updating the host, monitoring the database, and creating backups.
+The public browser demo:
+- uses sample trip, itinerary, expense and saved-place data on first run;
+- stores changes in the visitor's own browser local storage;
+- does not sync data between visitors or devices;
+- does not require a cloud VM, managed database, API key or paid add-on.
 
-## 1. Create the VM
+## Publish updates
 
-In your Oracle Cloud account:
+The repository includes `.github/workflows/deploy-pages.yml`. On pushes to `main`, GitHub Actions installs dependencies, builds the React app and publishes the `build` directory to the `gh-pages` branch.
 
-1. Use your tenancy's home region.
-2. Create an Always Free eligible VM.Standard.A1.Flex Ubuntu instance. Keep it within the Always Free limits shown in the console.
-3. Add your SSH public key.
-4. Assign a public IPv4 address.
-5. Configure the subnet security list / network security group:
-   - TCP 22: only your own public IP address.
-   - TCP 80 and 443: public inbound for HTTP-01 certificate issuance and HTTPS.
-   - Do not expose TCP 3306 or 8080 to the public internet.
-6. Save the VM public IP.
+Check **GitHub → Actions → Deploy Vcation to GitHub Pages** for the latest run.
 
-The OCI console can report out-of-capacity for free shapes in some availability domains; try a different availability domain or later. Do not choose a paid shape by accident.
+The workflow reads the optional repository Actions variable `VCATION_API_BASE_URL`. Leave this variable unset/empty to publish the browser-only demo. Do not set it to a localhost URL for the public build.
 
-## 2. Point a hostname at the VM
+## Run the Java + MySQL backend locally
 
-You need a DNS hostname that resolves to the VM's public IPv4 address. You can use a domain you own or a dynamic DNS hostname. Set that hostname as `API_DOMAIN` in the VM's `.env` file.
+For an interviewer who wants to see the backend code and API behavior, run the full stack locally. No cloud account is needed.
 
-Caddy obtains and renews TLS certificates automatically when the hostname resolves to the VM and inbound ports 80/443 are reachable.
+Requirements:
+- Docker Desktop with Docker Compose, or JDK 25 + Maven + MySQL 8.4.
 
-## 3. Install Docker
+### Docker Compose
 
-Install Docker Engine and the Docker Compose plugin on the Ubuntu VM using Docker's official instructions:
+From the repository root:
 
-https://docs.docker.com/engine/install/ubuntu/
-
-Clone this repository, then:
+1. Copy `.env.example` to `.env`.
+2. Replace `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` and `VCATION_TOKEN_SECRET` with strong local-only values.
+3. Keep `VCATION_AI_ENABLED=false` and `VCATION_MAIL_ENABLED=false`.
+4. Start the services:
 
 ```bash
-cp .env.example .env
-nano .env
+docker compose up --build
 ```
 
-Set strong unique values for `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and `VCATION_TOKEN_SECRET`. Set `API_DOMAIN` to the DNS hostname. Keep `VCATION_AI_ENABLED=false` unless you have deliberately configured an OpenAI API key and billing.
+5. Verify:
 
-Start the API, database and HTTPS proxy:
+```text
+http://localhost:8080/api/v1/health
+```
+
+The health response should report `status: ok` and `database: connected`.
+
+To connect the local React frontend to the local API, create a repository-root `.env.local` file:
+
+```env
+REACT_APP_API_BASE_URL=http://localhost:8080
+```
+
+Then run:
 
 ```bash
-docker compose --profile production up -d --build
+npm ci
+npm start
 ```
 
-Check the containers:
+Register a test account and use fictional details only.
+
+### Stop and clean up
+
+Stop containers but preserve the local database:
 
 ```bash
-docker compose ps
-docker compose logs -f api
+docker compose down
 ```
 
-Verify:
+Stop containers and permanently remove the local database volume:
 
 ```bash
-curl https://YOUR_API_DOMAIN/api/v1/health
+docker compose down -v
 ```
 
-Expected response includes `status: ok` and `database: connected`.
+The second command deletes local MySQL demo records. Use it only when you intentionally want a clean reset.
 
-## 4. Connect GitHub Pages to the API
+## Connected-account API deployment (optional, not required for this portfolio demo)
 
-In the GitHub repository:
+The backend supports connected-account mode when a public HTTPS API and persistent database are configured. A hosted backend is not required for the public demo. Do not create a paid cloud VM or enable paid services just to make the portfolio demo work.
 
-1. Open **Settings → Secrets and variables → Actions → Variables**.
-2. Add a repository variable named `VCATION_API_BASE_URL`.
-3. Set its value to `https://YOUR_API_DOMAIN` (no trailing slash).
-4. Re-run the **Deploy Vcation to GitHub Pages** workflow, or push a new commit to `main`.
+If you later choose a free hosting provider, check its current plan limits, sleep behavior, persistence, region availability, account/payment requirements and overage policy before creating resources. A provider's “free” label does not guarantee permanent availability or that every add-on is free.
 
-The frontend will then compile in connected-account mode. If the variable is empty, the site remains in browser-demo mode.
+Configuration:
+- Set the frontend build variable `VCATION_API_BASE_URL` to the HTTPS API base URL.
+- Set backend `VCATION_ALLOWED_ORIGINS` to the exact deployed frontend origin.
+- Configure a strong `VCATION_TOKEN_SECRET`.
+- Configure a persistent MySQL database and backups.
+- Keep `VCATION_AI_ENABLED=false` unless you deliberately configure a separately billed AI provider.
+- Keep SMTP disabled unless email delivery is intentionally configured.
 
-The backend `VCATION_ALLOWED_ORIGINS` value must include exactly `https://janani-shakthi.github.io`. Add other trusted origins only when you need them.
+Never expose MySQL port 3306 or the backend's internal port directly to the public internet. Use HTTPS and a reverse proxy/API gateway for a real hosted deployment.
 
-## 5. Optional password recovery email
+## Technical boundaries
 
-Password-reset links use SMTP and are disabled by default. To enable them on the backend, configure:
-
-- `VCATION_MAIL_ENABLED=true`
-- `VCATION_MAIL_FROM` — a sender address approved by your mail provider
-- `VCATION_PUBLIC_URL=https://janani-shakthi.github.io/React-Travel`
-- `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`
-- `MAIL_SMTP_AUTH=true`, `MAIL_SMTP_STARTTLS=true`
-
-The API stores only a SHA-256 hash of the reset token. Each link can be used once and expires after 30 minutes. Forgot-password requests return a generic response to avoid revealing whether an email is registered. Test mail delivery before enabling this feature for accounts.
-
-## 6. Check the connected flow
-
-- Register a new account.
-- Sign out and sign back in using the same credentials.
-- Create a trip and refresh the browser; the trip should still exist.
-- Generate an itinerary preview; it should not save until you click Save.
-- Edit the itinerary and save a new version.
-- Add and remove an expense; totals should remain after refresh.
-- Save a place and update profile preferences.
-- Change your password and sign in using the new password.
-- Mark a trip complete and check Travel Wrapped.
-- Delete a test account only after verifying that the data is test data.
-
-## 7. Backups and operations
-
-The MySQL data directory is held in the Docker named volume `vcation_mysql_data`. A volume is persistent across container rebuilds, but it is not a backup. Schedule encrypted database dumps to storage outside this VM and test restoring one before using real personal data.
-
-Keep the VM patched. Keep only ports 22, 80 and 443 reachable externally. Never expose MySQL. Do not commit `.env`, database passwords, token secrets or API keys.
-
-## Boundaries
-
-- The API uses BCrypt password hashing and signed bearer access tokens. Tokens expire after 24 hours.
-- Email verification and password reset email delivery are not implemented yet.
-- Optional AI itinerary generation requires a separately billed API key; the rule-based fallback works without it.
-- AI-generated activity suggestions are not live price, opening-hours, safety or availability checks.
-- The current destination photographs still need original source/licence verification, and the approved Vcation logo asset still needs to be supplied.
-- This is a portfolio/demo deployment guide, not a high-availability production design.
+- Spring Boot API endpoints are under `/api/v1`.
+- Passwords are BCrypt-hashed; account endpoints issue signed bearer access tokens.
+- User-owned trip, itinerary, expense, saved-place and profile operations require authentication.
+- The rule-based itinerary preview works without an AI key.
+- Password recovery email requires a configured SMTP provider and is disabled by default.
+- This is a portfolio demonstration, not a high-availability or production booking system.

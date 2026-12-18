@@ -2,83 +2,122 @@
 
 **Discover places. Plan journeys. Manage budgets. Keep memories.**
 
-Vcation is a travel planning application built with React, Java, Spring Boot and MySQL.
+Vcation is a travel-planning portfolio project with a React frontend and a Java Spring Boot REST API.
 
-## What is implemented
+## Live portfolio demo
 
-### Public frontend
-- Responsive landing page and Explore destination discovery.
-- Destination search and category filters.
-- GitHub Pages route-refresh support.
+**[Open Vcation](https://janani-shakthi.github.io/React-Travel/)**
 
-### Workspace
-- Account sign-in / registration integration when an API base URL is configured; browser demo mode remains available otherwise.
+Choose **Explore with a demo profile** on the sign-in screen. No registration, password or backend account is required.
+
+The browser demo starts with sample trips, an itinerary, expenses and saved places so visitors can try the workspace immediately. Demo changes are stored in that browser only; they do not sync across devices or visitors. The Profile page can clear the local demo data.
+
+See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough and an honest explanation of the demo boundaries.
+
+## Features
+
+### Explore
+- Responsive landing page and destination discovery.
+- Search and category filters.
+
+### Travel workspace
+- Browser demo mode, plus optional connected-account mode when an API URL is configured.
 - Dashboard and trip overview.
-- Trip create, edit, complete and delete.
-- Itinerary preview, editing, version history, activation and deletion.
-- Budget and expense tracking.
-- Saved places.
-- Profile and travel preferences.
+- Create, edit, duplicate, complete and delete trips.
+- Generate itinerary previews, edit activities, save versions and activate a previous version.
+- Trip budgets and expense tracking.
+- Saved places and travel preferences.
 - Travel Wrapped recap with print/save.
 
-### Backend API
-- Spring Boot 4.2 / Java 25.
+### Java API
+- Account registration and sign-in.
+- BCrypt password hashing and signed bearer access tokens.
+- User-owned trip, itinerary, expense, saved-place and profile endpoints.
 - MySQL persistence through Spring Data JPA.
-- BCrypt password hashing and signed bearer tokens.
-- User-owned trip, itinerary, expense, saved-place and profile APIs.
-- Rule-based itinerary fallback and optional server-side OpenAI structured-output generation.
+- Rule-based itinerary fallback that works without an AI API key.
 - Health endpoint and automated tests.
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, React Router |
+| Backend | Java 25, Spring Boot 4.2, Spring Web MVC |
+| API security | Spring Security, BCrypt, signed bearer tokens |
+| Persistence | Spring Data JPA, MySQL 8.4 |
+| Local environment | Docker Compose |
+| Public demo | GitHub Pages |
+
+## Run the frontend demo locally
+
+Requirements: Node.js 22 or newer.
+
+```bash
+npm ci
+npm start
+```
+
+Open `http://localhost:3000/React-Travel`. Leave `REACT_APP_API_BASE_URL` unset to use browser demo mode. No database or cloud account is needed for this preview.
 
 ## Run the full stack locally
 
-Requirements: Docker Desktop.
+Requirements: Docker Desktop with Docker Compose.
 
 1. Copy `.env.example` to `.env`.
-2. Replace the example MySQL passwords and token secret.
-3. Run:
+2. Replace the example MySQL passwords and token secret with strong local-only values.
+3. Start the database and API:
 
 ```bash
 docker compose up --build
 ```
 
-The API runs at `http://localhost:8080` and the health endpoint is `http://localhost:8080/api/v1/health`.
+4. Check the API health endpoint:
 
-To run React locally against this API, create a local `.env.local` containing:
+```text
+http://localhost:8080/api/v1/health
+```
+
+5. To run React against the local API, create `.env.local` in the repository root:
 
 ```env
 REACT_APP_API_BASE_URL=http://localhost:8080
 ```
 
-Then run `npm install` and `npm start`. The frontend will use real register/login and server-backed account data while the API is available.
+Then run `npm start`. Register a test account and use fictional details. The API stores account-owned records in MySQL.
 
-To use the browser-only demo, leave `REACT_APP_API_BASE_URL` empty.
+To stop the local stack:
 
-## Deploying the static frontend
+```bash
+docker compose down
+```
 
-The GitHub Pages workflow builds the React app and reads the Actions repository variable:
+To remove the local demo database volume as well (destructive):
 
-- `VCATION_API_BASE_URL`
+```bash
+docker compose down -v
+```
 
-Leave this variable unset to keep the public browser demo. Set it to the public HTTPS base URL of the deployed Spring Boot API to enable server-backed account mode.
+## Deployment
 
-The backend CORS variable `VCATION_ALLOWED_ORIGINS` must include `https://janani-shakthi.github.io`.
+The public React demo is deployed through GitHub Pages when changes are pushed to `main`. The workflow builds the frontend and publishes the static site.
 
-## Password recovery
+The public demo is intentionally browser-only unless the GitHub Actions repository variable `VCATION_API_BASE_URL` is explicitly configured. The Java API and MySQL stack are provided for local demonstration; they are not hosted in a paid cloud VM.
 
-Forgot-password recovery uses optional SMTP delivery. It is disabled until `VCATION_MAIL_ENABLED=true` and the SMTP host, username/password and verified sender address are configured on the backend. Reset tokens are one-time and expire after 30 minutes. The email service is not needed for the browser-only demo.
+For the current deployment steps and boundaries, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
-## Optional AI itinerary provider
+## Optional AI and email features
 
-The backend can use the OpenAI Responses API with structured JSON output when `VCATION_AI_ENABLED=true` and `OPENAI_API_KEY` is configured on the backend host. Without the key, the deterministic rule-based itinerary preview is used. Keep the key on the server only. Provider usage is billed separately; the AI option is deliberately disabled by default.
+AI itinerary generation is disabled by default. When disabled, the deterministic rule-based itinerary preview is used. Enabling a hosted AI provider may incur separate usage charges; it is not required for the portfolio demo. Keep any provider key on the backend only.
 
-Neither AI suggestions nor the current destination cards provide verified live prices, opening hours or availability.
+Password-reset email delivery is also disabled until SMTP settings are supplied. The demo does not require SMTP or an AI key.
 
-## Deployment boundary
+## Demo boundaries
 
-The React frontend and API/database are separate deployments. The source tree and local Docker setup are ready, but a public persistent backend still requires a MySQL service and a Java host to be created in an account controlled by the project owner.
+- Browser-demo records live in local storage in the current browser; they are not shared or backed by a server.
+- The connected-account API mode requires a separately deployed API and database.
+- Itinerary content is a planning suggestion, not verified live travel research. Prices, hours, safety and availability must be checked independently.
+- This is a portfolio/demo project, not a production travel-booking platform.
 
-## Brand and media
+## Security
 
-The approved master Vcation logo has not yet been added; the text wordmark is temporary until the exact approved asset is supplied. Destination photography came from the original starter project and its source/licence information needs verification before commercial/production use.
-
-Do not commit database credentials, token secrets or API keys.
+Do not commit `.env`, database credentials, token secrets, SSH private keys or API keys. Use fictional test data for the demo.

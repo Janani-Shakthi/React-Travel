@@ -21,5 +21,13 @@ public class AuthService {
         if(!passwords.matches(password,user.getPasswordHash())) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Email or password is incorrect.");
         return new AuthResult(tokens.create(user.getId()),user);
     }
+    public void changePassword(java.util.UUID userId,String currentPassword,String newPassword) {
+        UserAccount user=users.findById(userId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Account not found."));
+        if(!passwords.matches(currentPassword,user.getPasswordHash()))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Your current password is incorrect.");
+        user.setPasswordHash(passwords.encode(newPassword));
+        users.save(user);
+    }
+
     public record AuthResult(String token,UserAccount user) {}
 }

@@ -23,3 +23,7 @@ vcation:
     token-hours: 24
   cors:
     allowed-origins: ${VCATION_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,https://janani-shakthi.github.io}
+  ai:
+    enabled: ${VCATION_AI_ENABLED:false}
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-6-luna}

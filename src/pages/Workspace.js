@@ -87,16 +87,37 @@ function AuthPage({ onEnter }) {
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     setError('');
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('Enter a valid email address.');
+    if (password.length < 8) return setError('Password must contain at least 8 characters.');
     if (mode === 'register' && name.trim().length < 2) return setError('Please enter your name.');
+    if (mode === 'register' && password !== confirmPassword) return setError('The passwords do not match.');
     setBusy(true);
-    const user = { id: uid(), name: mode === 'register' ? name.trim() : (email.split('@')[0] || 'Traveller').replace(/[._-]/g, ' '), email: email.trim().toLowerCase(), mode: 'browser-demo' };
-    window.setTimeout(() => { setBusy(false); onEnter(user); }, 250);
+    try {
+      if (API_CONFIGURED) {
+        const response = await apiRequest(mode === 'register' ? '/api/v1/auth/register' : '/api/v1/auth/login', {
+          method: 'POST',
+          auth: false,
+          body: mode === 'register'
+            ? { name: name.trim(), email: email.trim().toLowerCase(), password }
+            : { email: email.trim().toLowerCase(), password }
+        });
+        onEnter({ id: response.user.id, name: response.user.name, email: response.user.email, mode: 'api', token: response.token });
+      } else {
+        const user = { id: uid(), name: mode === 'register' ? name.trim() : (email.split('@')[0] || 'Traveller').replace(/[._-]/g, ' '), email: email.trim().toLowerCase(), mode: 'browser-demo' };
+        onEnter(user);
+      }
+    } catch (requestError) {
+      setError(requestError.message || 'We could not sign you in. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
   return <div className="auth-page">
     <div className="auth-visual" style={{ backgroundImage: `linear-gradient(180deg,rgba(21,54,41,.12),rgba(17,49,37,.78)),url(${hero})` }}>
@@ -114,13 +135,14 @@ function AuthPage({ onEnter }) {
         <form onSubmit={submit} className="auth-form">
           {mode === 'register' && <label>Your name<input value={name} onChange={e => setName(e.target.value)} placeholder="How should we call you?" maxLength={120}/></label>}
           <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required/></label>
-          <label>Password<input type="password" placeholder="Enter any password for this demo" minLength={8} required/></label>
+          <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={API_CONFIGURED?'At least 8 characters':'Enter any password for this demo'} minLength={8} required autoComplete={mode==='register'?'new-password':'current-password'}/></label>
+          {mode==='register'&&<label>Confirm password<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter your password again" minLength={8} required autoComplete="new-password"/></label>}
           {error && <p className="form-error">{error}</p>}
           <button className="button button-green auth-submit" disabled={busy}>{busy ? 'Opening your space…' : mode === 'register' ? 'Create account' : 'Sign in'} <span>↗</span></button>
         </form>
         <div className="auth-switch">{mode === 'register' ? 'Already have a space?' : 'New to Vcation?'} <button onClick={() => { setMode(mode === 'register' ? 'login' : 'register'); setError(''); }}>{mode === 'register' ? 'Sign in' : 'Create an account'}</button></div>
-        <div className="demo-note"><FiInfoIcon/> <span><strong>Interactive preview.</strong> This hosted version stores demo data in this browser only. It is not production authentication and does not sync across devices.</span></div>
-        <button className="demo-enter" onClick={() => onEnter({ id: 'demo-guest', name: 'Demo Traveller', email: 'demo@vcation.local', mode: 'browser-demo' })}>Explore with a demo profile <FiArrowUpRight/></button>
+        <div className="demo-note"><FiInfoIcon/> <span><strong>{API_CONFIGURED?'Secure account mode.':'Interactive preview.'}</strong> {API_CONFIGURED?'Your account and travel records are handled by the Vcation API.':'This hosted preview stores data in this browser only. It does not sync across devices or users.'}</span></div>
+        {!API_CONFIGURED&&<button className="demo-enter" onClick={() => onEnter({ id: 'demo-guest', name: 'Demo Traveller', email: 'demo@vcation.local', mode: 'browser-demo' })}>Explore with a demo profile <FiArrowUpRight/></button>}
       </div>
     </div>
   </div>;
@@ -132,7 +154,10 @@ function Workspace({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
   const section = location.pathname.split('/')[2] || 'dashboard';
+  const isApiUser = user.mode === 'api' && API_CONFIGURED;
   const [data, setData] = useState(readData);
+  const [remoteLoading, setRemoteLoading] = useState(isApiUser);
+  const [remoteError, setRemoteError] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState('');
   const [search, setSearch] = useState('');
@@ -145,7 +170,56 @@ function Workspace({ user, onLogout }) {
   const [profileName, setProfileName] = useState(user.name);
   const [preferences, setPreferences] = useState(() => normalizePreferences(data.preferences));
 
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }, [data]);
+  useEffect(() => {
+    if (!isApiUser) {
+      setRemoteLoading(false);
+      return undefined;
+    }
+    let cancelled = false;
+    const loadAccountData = async () => {
+      setRemoteLoading(true);
+      setRemoteError('');
+      try {
+        const [apiTrips, apiPlaces, profile] = await Promise.all([
+          apiRequest('/api/v1/trips'),
+          apiRequest('/api/v1/saved-places'),
+          apiRequest('/api/v1/profile')
+        ]);
+        const mappedTrips = apiTrips.map(mapApiTrip);
+        const tripDetails = await Promise.all(mappedTrips.map(async trip => {
+          const [apiExpenses, apiVersions] = await Promise.all([
+            apiRequest(`/api/v1/trips/${trip.id}/expenses`),
+            apiRequest(`/api/v1/trips/${trip.id}/itineraries`)
+          ]);
+          return {
+            expenses: apiExpenses.map(expense => mapApiExpense(expense, trip.id)),
+            itineraries: [trip.id, apiVersions.map(mapApiItinerary)]
+          };
+        }));
+        const allExpenses = tripDetails.flatMap(detail => detail.expenses);
+        const itineraryMap = Object.fromEntries(tripDetails.map(detail => detail.itineraries));
+        let parsedPreferences = {};
+        try { parsedPreferences = JSON.parse(profile.travelPreferences || '{}'); } catch { parsedPreferences = {}; }
+        if (!cancelled) {
+          setData({ trips: mappedTrips, expenses: allExpenses, savedPlaces: apiPlaces.map(mapApiSavedPlace), itineraries: itineraryMap, preferences: normalizePreferences(parsedPreferences) });
+          setPreferences(normalizePreferences(parsedPreferences));
+          setProfileName(profile.name || user.name);
+          setSelectedTrip(mappedTrips[0]?.id || '');
+        }
+      } catch (loadError) {
+        if (!cancelled) setRemoteError(loadError.message || 'Your account data could not be loaded.');
+      } finally {
+        if (!cancelled) setRemoteLoading(false);
+      }
+    };
+    loadAccountData();
+    return () => { cancelled = true; };
+  }, [isApiUser, user.id, user.name]);
+
+  useEffect(() => {
+    if (!isApiUser) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }, [data, isApiUser]);
+
   useEffect(() => {
     if (toast) { const timer = window.setTimeout(() => setToast(''), 2800); return () => window.clearTimeout(timer); }
   }, [toast]);
@@ -161,41 +235,128 @@ function Workspace({ user, onLogout }) {
     if (!options.keepDraft) setDraft(null);
   };
   const update = (patch) => setData(prev => ({ ...prev, ...patch }));
-  const addTrip = (trip) => {
-    const next = { ...trip, id: uid(), status: 'UPCOMING', createdAt: new Date().toISOString() };
-    setData(prev => ({ ...prev, trips: [next, ...prev.trips] }));
-    setSelectedTrip(next.id);
-    setToast('Your trip has been created.');
-    setSection('trips');
+
+  const showRequestError = (message, fallback) => setToast(message || fallback);
+
+  const addTrip = async (trip) => {
+    try {
+      let next;
+      if (isApiUser) {
+        const created = await apiRequest('/api/v1/trips', { method: 'POST', body: {
+          name: trip.name, destination: trip.destination, startDate: trip.startDate, endDate: trip.endDate,
+          travellers: Number(trip.travellers), tripType: trip.tripType, startingLocation: trip.startingLocation,
+          interestsJson: JSON.stringify(trip.interests || []), budgetAmount: trip.budget || null, currency: trip.currency || 'INR'
+        }});
+        next = mapApiTrip(created);
+      } else {
+        next = { ...trip, id: uid(), status: 'UPCOMING', createdAt: new Date().toISOString() };
+      }
+      setData(prev => ({ ...prev, trips: [next, ...prev.trips] }));
+      setSelectedTrip(next.id);
+      setToast('Your trip has been created.');
+      setSection('trips');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not create this trip.'); }
   };
-  const removeTrip = (id) => {
+
+  const removeTrip = async (id) => {
     if (!window.confirm('Delete this trip and its itinerary and expenses? This cannot be undone.')) return;
-    setData(prev => {
-      const itineraries = { ...prev.itineraries }; delete itineraries[id];
-      return { ...prev, trips: prev.trips.filter(t => t.id !== id), expenses: prev.expenses.filter(e => e.tripId !== id), itineraries };
-    });
-    setToast('Trip deleted.');
+    try {
+      if (isApiUser) await apiRequest(`/api/v1/trips/${id}`, { method: 'DELETE' });
+      setData(prev => {
+        const itineraries = { ...prev.itineraries }; delete itineraries[id];
+        return { ...prev, trips: prev.trips.filter(t => t.id !== id), expenses: prev.expenses.filter(e => e.tripId !== id), itineraries };
+      });
+      setToast('Trip deleted.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not delete this trip.'); }
   };
-  const updateTrip = (trip) => {
-    setData(prev => ({ ...prev, trips: prev.trips.map(t => t.id === trip.id ? { ...t, ...trip } : t) }));
-    setEditingTrip(null); setToast('Trip updated.');
+
+  const updateTrip = async (trip) => {
+    try {
+      let saved = trip;
+      if (isApiUser) {
+        const response = await apiRequest(`/api/v1/trips/${trip.id}`, { method: 'PUT', body: {
+          name: trip.name, destination: trip.destination, startDate: trip.startDate, endDate: trip.endDate,
+          travellers: Number(trip.travellers), tripType: trip.tripType, startingLocation: trip.startingLocation,
+          interestsJson: JSON.stringify(trip.interests || []), budgetAmount: trip.budget || null, currency: trip.currency || 'INR'
+        }});
+        saved = mapApiTrip(response);
+      }
+      setData(prev => ({ ...prev, trips: prev.trips.map(t => t.id === trip.id ? { ...t, ...saved } : t) }));
+      setEditingTrip(null); setToast('Trip updated.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not update this trip.'); }
   };
-  const addExpense = (expense) => {
+
+  const completeTrip = async (id) => {
+    try {
+      if (isApiUser) await apiRequest(`/api/v1/trips/${id}/complete`, { method: 'POST' });
+      setData(prev => ({ ...prev, trips: prev.trips.map(t => t.id === id ? { ...t, status: 'COMPLETED' } : t) }));
+      setToast('Trip marked as completed.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not complete this trip.'); }
+  };
+
+  const addExpense = async (expense) => {
     if (!currentTrip) return;
-    setData(prev => ({ ...prev, expenses: [{ ...expense, id: uid(), tripId: currentTrip.id, currency: currentTrip.currency }, ...prev.expenses] }));
-    setExpenseFormOpen(false); setToast('Expense recorded.');
+    try {
+      let next;
+      if (isApiUser) {
+        const response = await apiRequest(`/api/v1/trips/${currentTrip.id}/expenses`, { method: 'POST', body: {
+          category: expense.category, description: expense.description, amount: Number(expense.amount), expenseDate: expense.date
+        }});
+        next = mapApiExpense(response, currentTrip.id);
+      } else {
+        next = { ...expense, id: uid(), tripId: currentTrip.id, currency: currentTrip.currency };
+      }
+      setData(prev => ({ ...prev, expenses: [next, ...prev.expenses] }));
+      setExpenseFormOpen(false); setToast('Expense recorded.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not record this expense.'); }
   };
-  const removeExpense = (id) => {
+
+  const removeExpense = async (id) => {
     if (!window.confirm('Remove this expense?')) return;
-    setData(prev => ({ ...prev, expenses: prev.expenses.filter(e => e.id !== id) }));
+    const expense = expenses.find(item => item.id === id);
+    try {
+      if (isApiUser && expense) await apiRequest(`/api/v1/trips/${expense.tripId}/expenses/${id}`, { method: 'DELETE' });
+      setData(prev => ({ ...prev, expenses: prev.expenses.filter(e => e.id !== id) }));
+      setToast('Expense removed.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not remove this expense.'); }
   };
-  const addPlace = (place) => {
-    setData(prev => ({ ...prev, savedPlaces: [{ ...place, id: uid(), createdAt: new Date().toISOString() }, ...prev.savedPlaces] }));
-    setPlaceFormOpen(false); setToast('Place saved.');
+
+  const addPlace = async (place) => {
+    try {
+      let next;
+      if (isApiUser) {
+        const response = await apiRequest('/api/v1/saved-places', { method: 'POST', body: {
+          name: place.name, country: place.country, category: place.category, note: place.note, imageUrl: place.image || null
+        }});
+        next = mapApiSavedPlace(response);
+      } else {
+        next = { ...place, id: uid(), createdAt: new Date().toISOString() };
+      }
+      setData(prev => ({ ...prev, savedPlaces: [next, ...prev.savedPlaces] }));
+      setPlaceFormOpen(false); setToast('Place saved.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not save this place.'); }
   };
-  const removePlace = (id) => setData(prev => ({ ...prev, savedPlaces: prev.savedPlaces.filter(p => p.id !== id) }));
-  const generateItinerary = () => {
+
+  const removePlace = async (id) => {
+    try {
+      if (isApiUser) await apiRequest(`/api/v1/saved-places/${id}`, { method: 'DELETE' });
+      setData(prev => ({ ...prev, savedPlaces: prev.savedPlaces.filter(p => p.id !== id) }));
+      setToast('Place removed.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not remove this place.'); }
+  };
+
+  const generateItinerary = async () => {
     if (!currentTrip) return;
+    if (isApiUser) {
+      try {
+        const response = await apiRequest(`/api/v1/trips/${currentTrip.id}/itineraries/generate-preview`, { method: 'POST', body: {} });
+        const content = JSON.parse(response.content);
+        setSelectedTrip(currentTrip.id);
+        setDraft({ id: uid(), title: response.title, source: content.source || response.source, destination: content.destination, days: content.days });
+        setSection('itineraries', { keepDraft: true });
+      } catch (requestError) { showRequestError(requestError.message, 'Could not generate an itinerary preview.'); }
+      return;
+    }
     const count = Math.min(14, Math.max(1, Math.ceil((new Date(currentTrip.endDate) - new Date(currentTrip.startDate)) / 86400000) + 1));
     const morning = ['Explore the historic centre', 'Visit a local landmark', 'Take a neighbourhood walking tour', 'Discover a local market'];
     const afternoon = ['Try a regional lunch spot', 'Visit a museum or cultural space', 'Explore a scenic viewpoint', 'Take a relaxed local experience'];
@@ -209,19 +370,83 @@ function Workspace({ user, onLogout }) {
       ]
     }));
     setSelectedTrip(currentTrip.id);
-    setDraft({ id: uid(), title: 'A thoughtful plan for ' + currentTrip.destination, source: 'Rule-based itinerary starter', days });
+    setDraft({ id: uid(), title: 'A thoughtful plan for ' + currentTrip.destination, source: 'Rule-based itinerary starter', destination: currentTrip.destination, days });
     setSection('itineraries', { keepDraft: true });
   };
-  const saveItinerary = () => {
+
+  const saveItinerary = async () => {
     if (!currentTrip || !draft) return;
-    setData(prev => {
-      const previous = prev.itineraries?.[currentTrip.id] || [];
-      const nextVersion = previous.reduce((max, v) => Math.max(max, v.version), 0) + 1;
-      return { ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: [{ ...draft, version: nextVersion, savedAt: new Date().toISOString(), active: true }, ...previous.map(v => ({ ...v, active: false }))] } };
-    });
-    setDraft(null); setToast('Itinerary version saved.');
+    try {
+      if (isApiUser) {
+        const content = JSON.stringify({ source: draft.source || 'Edited itinerary', destination: draft.destination || currentTrip.destination, days: draft.days });
+        const saved = await apiRequest(`/api/v1/trips/${currentTrip.id}/itineraries`, { method: 'POST', body: { title: draft.title, content } });
+        const next = mapApiItinerary(saved);
+        setData(prev => {
+          const previous = prev.itineraries?.[currentTrip.id] || [];
+          return { ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: [next, ...previous.map(v => ({ ...v, active: false }))] } };
+        });
+      } else {
+        setData(prev => {
+          const previous = prev.itineraries?.[currentTrip.id] || [];
+          const nextVersion = previous.reduce((max, v) => Math.max(max, v.version), 0) + 1;
+          return { ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: [{ ...draft, version: nextVersion, savedAt: new Date().toISOString(), active: true }, ...previous.map(v => ({ ...v, active: false }))] } };
+        });
+      }
+      setDraft(null); setToast('Itinerary version saved.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not save this itinerary version.'); }
   };
-  const activeTitle = navGroups.flatMap(g => g.items).find(i => i.id === section)?.label || 'Overview';
+
+  const applyItineraryVersion = async (versionId) => {
+    try {
+      if (isApiUser) await apiRequest(`/api/v1/trips/${currentTrip.id}/itineraries/${versionId}/activate`, { method: 'POST' });
+      setData(prev => ({ ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: (prev.itineraries[currentTrip.id] || []).map(v => ({ ...v, active: v.id === versionId })) } }));
+      setToast('Selected itinerary version is now active.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not activate this itinerary version.'); }
+  };
+
+  const deleteItineraryVersion = async (versionId) => {
+    if (!window.confirm('Delete this itinerary version?')) return;
+    try {
+      if (isApiUser) await apiRequest(`/api/v1/trips/${currentTrip.id}/itineraries/${versionId}`, { method: 'DELETE' });
+      setData(prev => ({ ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: (prev.itineraries[currentTrip.id] || []).filter(v => v.id !== versionId) } }));
+      setToast('Itinerary version deleted.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not delete this version. Select another active version first.'); }
+  };
+
+  const updateBudget = async (amount) => {
+    if (!currentTrip) return;
+    try {
+      if (isApiUser) {
+        const response = await apiRequest(`/api/v1/trips/${currentTrip.id}/budget`, { method: 'PUT', body: { amount: amount === '' ? null : Number(amount), currency: currentTrip.currency } });
+        const saved = mapApiTrip(response);
+        setData(prev => ({ ...prev, trips: prev.trips.map(t => t.id === currentTrip.id ? saved : t) }));
+      } else {
+        setData(prev => ({ ...prev, trips: prev.trips.map(t => t.id === currentTrip.id ? { ...t, budget: Number(amount) } : t) }));
+      }
+      setToast('Trip budget updated.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not update this budget.'); }
+  };
+
+  const saveProfile = async () => {
+    try {
+      if (isApiUser) await apiRequest('/api/v1/profile', { method: 'PUT', body: {
+        name: profileName, avatarUrl: null, travelPreferences: JSON.stringify(preferences)
+      }});
+      update({ preferences });
+      setToast('Your profile and preferences have been saved.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not save your profile.'); }
+  };
+
+  const deleteProfile = async () => {
+    if (!window.confirm('Delete your Vcation account and all associated trips, itineraries, expenses and saved places? This cannot be undone.')) return;
+    try {
+      if (isApiUser) await apiRequest('/api/v1/profile', { method: 'DELETE' });
+      localStorage.removeItem(STORAGE_KEY);
+      onLogout();
+    } catch (requestError) { showRequestError(requestError.message, 'Could not delete your account.'); }
+  };
+
+    const activeTitle = navGroups.flatMap(g => g.items).find(i => i.id === section)?.label || 'Overview';
   const totals = useMemo(() => {
     const spent = expenses.filter(e => e.tripId === currentTrip?.id).reduce((sum, e) => sum + Number(e.amount || 0), 0);
     return { spent, budget: Number(currentTrip?.budget || 0), remaining: Number(currentTrip?.budget || 0) - spent };
@@ -233,20 +458,21 @@ function Workspace({ user, onLogout }) {
       <div className="sidebar-user"><div className="avatar-circle">{(user.name || 'D').slice(0,1).toUpperCase()}</div><div><strong>{user.name}</strong><small>Personal workspace</small></div><FiChevronDown/></div>
       {navGroups.map(group => <div className="nav-group" key={group.label}><span className="nav-group-label">{group.label}</span>{group.items.map(item => { const Icon = item.icon; return <button key={item.id} className={`side-link ${section === item.id ? 'active' : ''}`} onClick={() => setSection(item.id)}><Icon/><span>{item.label}</span></button>; })}</div>)}
       <div className="nav-group"><span className="nav-group-label">DISCOVER</span><Link className="side-link" to="/explore" onClick={() => setMobileNav(false)}><FiCompass/><span>Explore places</span><FiArrowUpRight/></Link></div>
-      <div className="sidebar-bottom"><div className="sidebar-tip"><span>✳</span><strong>A little reminder</strong><p>The best journeys leave room for the unexpected.</p></div><button className="side-link logout-link" onClick={onLogout}><FiLogOut/><span>Sign out</span></button><span className="sidebar-version">VCATION · BROWSER PREVIEW</span></div>
+      <div className="sidebar-bottom"><div className="sidebar-tip"><span>✳</span><strong>A little reminder</strong><p>The best journeys leave room for the unexpected.</p></div><button className="side-link logout-link" onClick={onLogout}><FiLogOut/><span>Sign out</span></button><span className="sidebar-version">{isApiUser?'VCATION · CONNECTED ACCOUNT':'VCATION · BROWSER PREVIEW'}</span></div>
     </aside>
     {mobileNav && <button className="sidebar-scrim" aria-label="Close menu" onClick={() => setMobileNav(false)} />}
     <div className="workspace-main">
-      <header className="workspace-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><FiMenu/></button><div><span className="topbar-crumb">Workspace /</span><strong>{activeTitle}</strong></div></div><div className="topbar-right"><span className="demo-pill">DEMO DATA</span><button className="topbar-profile" onClick={() => setSection('profile')}><span className="avatar-small">{(user.name || 'D').slice(0,1).toUpperCase()}</span><span>{user.name}</span><FiChevronDown/></button><button className="topbar-signout" onClick={onLogout}><FiLogOut/><span>Sign out</span></button></div></header>
+      <header className="workspace-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><FiMenu/></button><div><span className="topbar-crumb">Workspace /</span><strong>{activeTitle}</strong></div></div><div className="topbar-right"><span className="demo-pill">{isApiUser?'ACCOUNT DATA':'DEMO DATA'}</span><button className="topbar-profile" onClick={() => setSection('profile')}><span className="avatar-small">{(user.name || 'D').slice(0,1).toUpperCase()}</span><span>{user.name}</span><FiChevronDown/></button><button className="topbar-signout" onClick={onLogout}><FiLogOut/><span>Sign out</span></button></div></header>
+      {remoteLoading&&<div className="api-status">Syncing your Vcation account…</div>}{remoteError&&<div className="api-warning" role="alert">{remoteError} <button onClick={()=>window.location.reload()}>Retry</button></div>}
       <main className="workspace-content">
         {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} go={setSection}/>}
-        {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onComplete={id => { update({ trips: trips.map(t => t.id === id ? { ...t, status: 'COMPLETED' } : t) }); setToast('Trip marked as completed.'); }} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
+        {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onComplete={completeTrip} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
         {section === 'create' && <CreateTripPage onCreate={addTrip} editingTrip={editingTrip} onUpdate={updateTrip} onCancel={() => { setEditingTrip(null); setSection('trips'); }}/>}
-        {section === 'itineraries' && <ItineraryPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} versions={activeItineraries} draft={draft} setDraft={setDraft} onGenerate={generateItinerary} onSave={saveItinerary} onApply={versionId => { setData(prev => ({ ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: (prev.itineraries[currentTrip.id] || []).map(v => ({ ...v, active: v.id === versionId })) } })); setToast('Selected itinerary version is now active.'); }} onDelete={versionId => { if (window.confirm('Delete this itinerary version?')) setData(prev => ({ ...prev, itineraries: { ...prev.itineraries, [currentTrip.id]: (prev.itineraries[currentTrip.id] || []).filter(v => v.id !== versionId) } })); }}/>}
-        {section === 'budget' && <BudgetPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} expenses={expenses.filter(e => e.tripId === currentTrip?.id)} totals={totals} onAdd={() => setExpenseFormOpen(true)} onDelete={removeExpense} onBudget={amount => { if (!currentTrip) return; setData(prev => ({ ...prev, trips: prev.trips.map(t => t.id === currentTrip.id ? { ...t, budget: Number(amount) } : t) })); setToast('Trip budget updated.'); }}/>}
+        {section === 'itineraries' && <ItineraryPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} versions={activeItineraries} draft={draft} setDraft={setDraft} onGenerate={generateItinerary} onSave={saveItinerary} onApply={applyItineraryVersion} onDelete={deleteItineraryVersion}/>}
+        {section === 'budget' && <BudgetPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} expenses={expenses.filter(e => e.tripId === currentTrip?.id)} totals={totals} onAdd={() => setExpenseFormOpen(true)} onDelete={removeExpense} onBudget={updateBudget}/>}
         {section === 'saved' && <SavedPlacesPage places={savedPlaces} search={search} setSearch={setSearch} onAdd={() => setPlaceFormOpen(true)} onDelete={removePlace}/>}
         {section === 'wrapped' && <WrappedPage trips={trips}/>}
-        {section === 'profile' && <ProfilePage user={user} profileName={profileName} setProfileName={setProfileName} preferences={preferences} setPreferences={setPreferences} onSave={() => { update({ preferences }); setToast('Your preferences have been saved in this browser.'); }} onDelete={() => { if (window.confirm('Delete all Vcation demo data and sign out?')) { localStorage.removeItem(STORAGE_KEY); onLogout(); } }}/>}
+        {section === 'profile' && <ProfilePage user={user} isApiUser={isApiUser} profileName={profileName} setProfileName={setProfileName} preferences={preferences} setPreferences={setPreferences} onSave={saveProfile} onDelete={deleteProfile}/>}
       </main>
       {toast && <div className="toast"><FiCheckCircle/>{toast}</div>}
     </div>
@@ -341,7 +567,7 @@ function ItineraryPage({ trips, currentTrip, selectedTrip, setSelectedTrip, vers
       {draft&&<div className="draft-callout">You can edit activity names and notes below. Saving creates a new version and keeps previous versions intact. Suggestions are not verified for current hours, prices or availability.</div>}
       {visible ? <div className="day-list">{visible.days.map(day=><article className="day-card" key={day.day}><div className="day-heading"><span>DAY {String(day.day).padStart(2,'0')}</span><strong>{dateLabel(day.date,{weekday:'short',day:'numeric',month:'long'})}</strong></div>{day.activities.map((a,i)=><div className="activity-row" key={i}><span className="activity-time">{a.time}</span><div className={draft?'activity-edit-fields':''}>{draft?<><input className="itinerary-edit-input" aria-label={`Day ${day.day} ${a.time} activity`} value={a.title} onChange={e=>updateActivity(day.day,i,'title',e.target.value)}/><textarea className="itinerary-edit-textarea" aria-label={`Day ${day.day} ${a.time} notes`} rows="2" value={a.detail} onChange={e=>updateActivity(day.day,i,'detail',e.target.value)}/></>:<><strong>{a.title}</strong><p>{a.detail}</p></>}<small>Suggested idea · verify locally before you go</small></div></div>)}</article>)}</div>:<EmptyState title="Your itinerary is waiting" text="Generate a starter plan for this trip. You can review it before saving." action={<button className="button button-green" onClick={onGenerate}>Generate itinerary <FiArrowUpRight/></button>}/>}
       {draft&&<div className="wizard-actions"><button className="button button-outline-green" onClick={()=>setDraft(null)}>Discard draft</button><button className="button button-green" onClick={()=>{onSave();setSelectedVersion('');}}>Save as a new version <FiCheck/></button></div>}
-    </section><aside className="itinerary-aside panel"><span className="eyebrow">TRIP SUMMARY</span><h3>{currentTrip.destination}</h3><div className="summary-line"><FiCalendar/>{dateLabel(currentTrip.startDate)} – {dateLabel(currentTrip.endDate)}</div><div className="summary-line"><FiUser/>{currentTrip.travellers} traveller(s)</div><div className="summary-line"><FiMapPin/>{currentTrip.startingLocation||'Starting location not set'}</div><div className="aside-divider"/><span className="eyebrow">SAVED VERSIONS</span>{versions.length?versions.map(v=><div className={`version-row ${v.active?'version-active':''}`} key={v.id}><button onClick={()=>{setSelectedVersion(v.id);setDraft(null);}}><strong>Version {v.version}</strong><small>{v.active?'Active version':new Date(v.savedAt).toLocaleDateString()}</small></button><div>{!v.active&&<button onClick={()=>onApply(v.id)} title="Make active"><FiCheck/></button>}<button onClick={()=>onDelete(v.id)} title="Delete version"><FiTrash2/></button></div></div>):<p className="muted-small">No saved versions yet.</p>}</aside></div>}
+    </section><aside className="itinerary-aside panel"><span className="eyebrow">TRIP SUMMARY</span><h3>{currentTrip.destination}</h3><div className="summary-line"><FiCalendar/>{dateLabel(currentTrip.startDate)} – {dateLabel(currentTrip.endDate)}</div><div className="summary-line"><FiUser/>{currentTrip.travellers} traveller(s)</div><div className="summary-line"><FiMapPin/>{currentTrip.startingLocation||'Starting location not set'}</div><div className="aside-divider"/><span className="eyebrow">SAVED VERSIONS</span>{versions.length?versions.map(v=><div className={`version-row ${v.active?'version-active':''}`} key={v.id}><button onClick={()=>{setSelectedVersion(v.id);setDraft(null);}}><strong>Version {v.version}</strong><small>{v.active?'Active version':new Date(v.savedAt).toLocaleDateString()}</small></button><div>{!v.active&&<button onClick={()=>onApply(v.id)} title="Make active"><FiCheck/></button>}{!v.active&&<button onClick={()=>onDelete(v.id)} title="Delete version"><FiTrash2/></button>}</div></div>):<p className="muted-small">No saved versions yet.</p>}</aside></div>}
   </>;
 }
 
@@ -394,12 +620,12 @@ function WrappedPage({ trips }) {
   </div>;
 }
 
-function ProfilePage({ user, profileName, setProfileName, preferences, setPreferences, onSave, onDelete }) {
+function ProfilePage({ user, isApiUser, profileName, setProfileName, preferences, setPreferences, onSave, onDelete }) {
   const toggleInterest=x=>setPreferences(p=>({...p,interests:(Array.isArray(p.interests)?p.interests:[]).includes(x)?p.interests.filter(i=>i!==x):[...(Array.isArray(p.interests)?p.interests:[]),x]}));
   return <><PageIntro eyebrow="YOUR SPACE, YOUR WAY" title="Profile Settings" description="Keep your details and travel preferences up to date."/>
     <div className="profile-layout"><section className="panel profile-card"><span className="eyebrow">PERSONAL INFORMATION</span><div className="profile-avatar">{(profileName||'D').slice(0,1).toUpperCase()}</div><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)}/></label><label>Email address<input value={user.email} disabled/></label><p className="muted-small">Email is fixed in this browser preview.</p><button className="button button-green" onClick={onSave}>Save profile <FiCheck/></button></section>
       <section className="panel"><span className="eyebrow">TRAVEL PREFERENCES</span><h2>What kind of traveller are you?</h2><label>Travel style<select value={preferences.style} onChange={e=>setPreferences(p=>({...p,style:e.target.value}))}><option>Balanced</option><option>Budget-conscious</option><option>Comfort-first</option><option>Adventure-led</option><option>Slow travel</option></select></label><label>Preferred pace<select value={preferences.pace} onChange={e=>setPreferences(p=>({...p,pace:e.target.value}))}><option>Balanced</option><option>Relaxed</option><option>Full days</option></select></label><label>Interests</label><div className="interest-pills">{['Nature','Food','Culture','Photography','Shopping','Adventure','Relaxation','History'].map(x=><button className={preferences.interests.includes(x)?'chosen':''} key={x} onClick={()=>toggleInterest(x)}>{preferences.interests.includes(x)?'✓ ':''}{x}</button>)}</div><button className="button button-green" onClick={onSave}>Save preferences <FiCheck/></button></section>
-    </div><section className="danger-zone"><div><strong>Delete browser demo data</strong><p>Remove trips, saved places, expenses and this demo session from this browser.</p></div><button onClick={onDelete}><FiTrash2/> Delete demo data</button></section>
+    </div><section className="danger-zone"><div><strong>{isApiUser?'Delete your account':'Delete browser demo data'}</strong><p>{isApiUser?'Permanently remove your account and its trips, itineraries, expenses and saved places.':'Remove trips, saved places, expenses and this demo session from this browser.'}</p></div><button onClick={onDelete}><FiTrash2/> {isApiUser?'Delete account':'Delete demo data'}</button></section>
   </>;
 }
 

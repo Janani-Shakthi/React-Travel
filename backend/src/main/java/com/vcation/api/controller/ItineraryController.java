@@ -14,12 +14,44 @@ import java.util.UUID;
 public class ItineraryController {
     private final ItineraryService itineraries;
     public ItineraryController(ItineraryService itineraries) { this.itineraries=itineraries; }
-    @GetMapping public List<ItineraryService.ItineraryView> list(@PathVariable UUID tripId) { return itineraries.list(CurrentUser.id(),tripId); }
-    @PostMapping("/generate") public ItineraryService.ItineraryView generate(@PathVariable UUID tripId,@RequestBody(required=false) GenerateRequest body) { return itineraries.generate(CurrentUser.id(),tripId,body==null?null:body.title()); }
-    @PostMapping public ItineraryService.ItineraryView save(@PathVariable UUID tripId,@Valid @RequestBody SaveRequest body) { return itineraries.save(CurrentUser.id(),tripId,body.title(),body.content()); }
-    @GetMapping("/{versionId}") public ItineraryService.ItineraryView get(@PathVariable UUID tripId,@PathVariable UUID versionId) { return itineraries.get(CurrentUser.id(),tripId,versionId); }
-    @PostMapping("/{versionId}/activate") public ItineraryService.ItineraryView activate(@PathVariable UUID tripId,@PathVariable UUID versionId) { return itineraries.activate(CurrentUser.id(),tripId,versionId); }
-    @DeleteMapping("/{versionId}") public void delete(@PathVariable UUID tripId,@PathVariable UUID versionId) { itineraries.delete(CurrentUser.id(),tripId,versionId); }
+
+    @GetMapping
+    public List<ItineraryService.ItineraryView> list(@PathVariable UUID tripId) {
+        return itineraries.list(CurrentUser.id(),tripId);
+    }
+
+    @PostMapping("/generate-preview")
+    public ItineraryService.GenerationDraft preview(@PathVariable UUID tripId,
+            @RequestBody(required=false) GenerateRequest body) {
+        return itineraries.preview(CurrentUser.id(),tripId,body==null?null:body.title());
+    }
+
+    @PostMapping("/generate")
+    public ItineraryService.ItineraryView generate(@PathVariable UUID tripId,
+            @RequestBody(required=false) GenerateRequest body) {
+        return itineraries.generate(CurrentUser.id(),tripId,body==null?null:body.title());
+    }
+
+    @PostMapping
+    public ItineraryService.ItineraryView save(@PathVariable UUID tripId,@Valid @RequestBody SaveRequest body) {
+        return itineraries.save(CurrentUser.id(),tripId,body.title(),body.content());
+    }
+
+    @GetMapping("/{versionId}")
+    public ItineraryService.ItineraryView get(@PathVariable UUID tripId,@PathVariable UUID versionId) {
+        return itineraries.get(CurrentUser.id(),tripId,versionId);
+    }
+
+    @PostMapping("/{versionId}/activate")
+    public ItineraryService.ItineraryView activate(@PathVariable UUID tripId,@PathVariable UUID versionId) {
+        return itineraries.activate(CurrentUser.id(),tripId,versionId);
+    }
+
+    @DeleteMapping("/{versionId}")
+    public void delete(@PathVariable UUID tripId,@PathVariable UUID versionId) {
+        itineraries.delete(CurrentUser.id(),tripId,versionId);
+    }
+
     public record GenerateRequest(String title) {}
     public record SaveRequest(@Size(max=140) String title,@NotBlank String content) {}
 }

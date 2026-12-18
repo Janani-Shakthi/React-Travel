@@ -18,7 +18,7 @@ public class AuthController {
     private AuthResponse response(String token,UserAccount user) { return new AuthResponse(token,view(user)); }
     private UserResponse view(UserAccount user) { return new UserResponse(user.getId().toString(),user.getDisplayName(),user.getEmail()); }
     public record RegisterRequest(@NotBlank @Size(max=120) String name,@Email @NotBlank String email,@NotBlank @Size(min=8,max=72) String password) {}
-    public record LoginRequest(@Email @NotBlank String email,@NotBlank String password) {}
+    public record LoginRequest(@Email @NotBlank String email,@NotBlank @Size(max=72) String password) {}
     public record UserResponse(String id,String name,String email) {}
     public record AuthResponse(String token,UserResponse user) {}
 }

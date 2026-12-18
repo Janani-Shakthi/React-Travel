@@ -2,64 +2,79 @@
 
 **Discover places. Plan journeys. Manage budgets. Keep memories.**
 
-Vcation is a travel planning portfolio project built with React, Java, Spring Boot and MySQL.
+Vcation is a travel planning application built with React, Java, Spring Boot and MySQL.
 
-## Current project status
+## What is implemented
 
-This repository contains two related parts:
+### Public frontend
+- Responsive landing page and Explore destination discovery.
+- Destination search and category filters.
+- GitHub Pages route-refresh support.
 
-### Frontend
-
-- Responsive public landing page and destination discovery page.
-- Search and category filtering for destination inspiration.
-- Interactive workspace preview with a browser-local demo profile.
-- Trip creation/editing, trip status, itinerary draft and saved versions.
-- Expense tracking and category spending breakdown.
-- Saved places, travel preferences and Travel Wrapped recap.
-- The public GitHub Pages site runs the frontend in browser-demo mode. Demo data stays in the current browser and is not shared between devices or users.
+### Workspace
+- Account sign-in / registration integration when an API base URL is configured; browser demo mode remains available otherwise.
+- Dashboard and trip overview.
+- Trip create, edit, complete and delete.
+- Itinerary preview, editing, version history, activation and deletion.
+- Budget and expense tracking.
+- Saved places.
+- Profile and travel preferences.
+- Travel Wrapped recap with print/save.
 
 ### Backend API
+- Spring Boot 4.2 / Java 25.
+- MySQL persistence through Spring Data JPA.
+- BCrypt password hashing and signed bearer tokens.
+- User-owned trip, itinerary, expense, saved-place and profile APIs.
+- Rule-based itinerary fallback and optional server-side OpenAI structured-output generation.
+- Health endpoint and automated tests.
 
-- Spring Boot 4.2 / Java 25 API source under `backend/`.
-- MySQL persistence via Spring Data JPA.
-- BCrypt password hashing and signed bearer access tokens.
-- User-scoped endpoints for trips, itinerary versions, expenses, saved places and profile data.
-- Rule-based itinerary generation with clear availability/pricing caveats.
+## Run the full stack locally
 
-The frontend demo is not yet connected to a hosted API. The backend source needs to be configured with a MySQL database and deployed before the app can provide persistent multi-device accounts.
+Requirements: Docker Desktop.
 
-## Run the frontend locally
-
-Requirements: Node.js and npm.
+1. Copy `.env.example` to `.env`.
+2. Replace the example MySQL passwords and token secret.
+3. Run:
 
 ```bash
-npm install
-npm start
+docker compose up --build
 ```
 
-Open `http://localhost:3000/React-Travel/` when using the GitHub Pages base path locally, or follow the local address printed by React.
+The API runs at `http://localhost:8080` and the health endpoint is `http://localhost:8080/api/v1/health`.
 
-Create the production bundle with `npm run build`. Publish the current frontend to GitHub Pages with `npm run deploy`.
+To run React locally against this API, create a local `.env.local` containing:
 
-## Run the backend locally
+```env
+REACT_APP_API_BASE_URL=http://localhost:8080
+```
 
-Requirements: JDK 25, Maven 3.6.3+, and MySQL 8+.
+Then run `npm install` and `npm start`. The frontend will use real register/login and server-backed account data while the API is available.
 
-1. Create a MySQL database named `vcation`.
-2. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `VCATION_TOKEN_SECRET`, and `VCATION_ALLOWED_ORIGINS`.
-3. From `backend/`, run `mvn spring-boot:run`.
-4. Check `http://localhost:8080/api/v1/health`.
+To use the browser-only demo, leave `REACT_APP_API_BASE_URL` empty.
 
-See [backend/README.md](backend/README.md) for the endpoints and security configuration.
+## Deploying the static frontend
 
-## Roadmap and external integrations not included yet
+The GitHub Pages workflow builds the React app and reads the Actions repository variable:
 
-Email verification and password reset delivery, Google OAuth, external AI itinerary provider, live travel prices/hours, image/receipt object storage, real production backend deployment, and browser-demo-to-API integration still require credentials, provider decisions, testing and deployment configuration.
+- `VCATION_API_BASE_URL`
 
-## Brand and media notes
+Leave this variable unset to keep the public browser demo. Set it to the public HTTPS base URL of the deployed Spring Boot API to enable server-backed account mode.
 
-The approved master Vcation logo asset has not yet been added; the text wordmark remains temporary until the approved asset is supplied. Destination photography is carried over from the starter project; original source/licence information must be verified before production use.
+The backend CORS variable `VCATION_ALLOWED_ORIGINS` must include `https://janani-shakthi.github.io`.
 
-## Security note
+## Optional AI itinerary provider
 
-Do not put database passwords, token secrets or API keys in this repository. Rotate any secrets accidentally committed. The local token secret is for development only.
+The backend can use the OpenAI Responses API with structured JSON output when `VCATION_AI_ENABLED=true` and `OPENAI_API_KEY` is configured on the backend host. Without the key, the deterministic rule-based itinerary preview is used. Keep the key on the server only. Provider usage is billed separately; the AI option is deliberately disabled by default.
+
+Neither AI suggestions nor the current destination cards provide verified live prices, opening hours or availability.
+
+## Deployment boundary
+
+The React frontend and API/database are separate deployments. The source tree and local Docker setup are ready, but a public persistent backend still requires a MySQL service and a Java host to be created in an account controlled by the project owner.
+
+## Brand and media
+
+The approved master Vcation logo has not yet been added; the text wordmark is temporary until the exact approved asset is supplied. Destination photography came from the original starter project and its source/licence information needs verification before commercial/production use.
+
+Do not commit database credentials, token secrets or API keys.

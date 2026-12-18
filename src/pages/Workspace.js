@@ -91,11 +91,24 @@ function AuthPage({ onEnter }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = async (event) => {
     event.preventDefault();
     setError('');
+    setNotice('');
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('Enter a valid email address.');
+    if (mode === 'forgot') {
+      if (!API_CONFIGURED) return setError('Password recovery is available when a Vcation API is connected.');
+      setBusy(true);
+      try {
+        const response = await apiRequest('/api/v1/auth/forgot-password', { method:'POST', auth:false, body:{ email:email.trim().toLowerCase() } });
+        setNotice(response.message || 'If an account exists, a reset email will be sent when mail delivery is configured.');
+      } catch (requestError) {
+        setError(requestError.message || 'We could not request a password reset. Please try again.');
+      } finally { setBusy(false); }
+      return;
+    }
     if (password.length < 8) return setError('Password must contain at least 8 characters.');
     if (mode === 'register' && name.trim().length < 2) return setError('Please enter your name.');
     if (mode === 'register' && password !== confirmPassword) return setError('The passwords do not match.');
@@ -103,22 +116,19 @@ function AuthPage({ onEnter }) {
     try {
       if (API_CONFIGURED) {
         const response = await apiRequest(mode === 'register' ? '/api/v1/auth/register' : '/api/v1/auth/login', {
-          method: 'POST',
-          auth: false,
+          method: 'POST', auth:false,
           body: mode === 'register'
-            ? { name: name.trim(), email: email.trim().toLowerCase(), password }
-            : { email: email.trim().toLowerCase(), password }
+            ? { name:name.trim(), email:email.trim().toLowerCase(), password }
+            : { email:email.trim().toLowerCase(), password }
         });
-        onEnter({ id: response.user.id, name: response.user.name, email: response.user.email, mode: 'api', token: response.token });
+        onEnter({ id:response.user.id, name:response.user.name, email:response.user.email, mode:'api', token:response.token });
       } else {
-        const user = { id: uid(), name: mode === 'register' ? name.trim() : (email.split('@')[0] || 'Traveller').replace(/[._-]/g, ' '), email: email.trim().toLowerCase(), mode: 'browser-demo' };
+        const user = { id:uid(), name:mode === 'register' ? name.trim() : (email.split('@')[0] || 'Traveller').replace(/[._-]/g, ' '), email:email.trim().toLowerCase(), mode:'browser-demo' };
         onEnter(user);
       }
     } catch (requestError) {
       setError(requestError.message || 'We could not sign you in. Please try again.');
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   };
   return <div className="auth-page">
     <div className="auth-visual" style={{ backgroundImage: `linear-gradient(180deg,rgba(21,54,41,.12),rgba(17,49,37,.78)),url(${hero})` }}>
@@ -130,20 +140,22 @@ function AuthPage({ onEnter }) {
       <Link to="/" className="auth-mobile-brand">Vcation</Link>
       <div className="auth-form-wrap">
         <Link to="/explore" className="auth-back-link"><FiArrowLeft/> Back to Explore</Link>
-        <span className="eyebrow">{mode === 'register' ? 'START YOUR JOURNEY' : 'WELCOME BACK'}</span>
-        <h2>{mode === 'register' ? 'Create your space.' : 'Your journeys, together.'}</h2>
-        <p className="auth-subtitle">Sign in to keep your travel plans in one place.</p>
+        <span className="eyebrow">{mode === 'register' ? 'START YOUR JOURNEY' : mode === 'forgot' ? 'ACCOUNT RECOVERY' : 'WELCOME BACK'}</span>
+        <h2>{mode === 'register' ? 'Create your space.' : mode === 'forgot' ? 'Find your way back.' : 'Your journeys, together.'}</h2>
+        <p className="auth-subtitle">{mode === 'forgot' ? 'Enter your account email and we’ll send a reset link when mail delivery is enabled.' : 'Sign in to keep your travel plans in one place.'}</p>
         <form onSubmit={submit} className="auth-form">
           {mode === 'register' && <label>Your name<input value={name} onChange={e => setName(e.target.value)} placeholder="How should we call you?" maxLength={120}/></label>}
           <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required/></label>
-          <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={API_CONFIGURED?'At least 8 characters':'Enter any password for this demo'} minLength={8} required autoComplete={mode==='register'?'new-password':'current-password'}/></label>
+          {mode!=='forgot'&&<label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={API_CONFIGURED?'At least 8 characters':'Enter any password for this demo'} minLength={8} required autoComplete={mode==='register'?'new-password':'current-password'}/></label>}
           {mode==='register'&&<label>Confirm password<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter your password again" minLength={8} required autoComplete="new-password"/></label>}
+          {mode==='login'&&<button type="button" className="auth-forgot-link" onClick={()=>{setMode('forgot');setError('');setNotice('');}}>Forgot password?</button>}
           {error && <p className="form-error">{error}</p>}
-          <button className="button button-green auth-submit" disabled={busy}>{busy ? 'Opening your space…' : mode === 'register' ? 'Create account' : 'Sign in'} <span>↗</span></button>
+          {notice && <p className="auth-success-note">{notice}</p>}
+          <button className="button button-green auth-submit" disabled={busy}>{busy ? (mode==='forgot'?'Sending reset link…':'Opening your space…') : mode === 'register' ? 'Create account' : mode==='forgot'?'Send reset link':'Sign in'} <span>↗</span></button>
         </form>
-        <div className="auth-switch">{mode === 'register' ? 'Already have a space?' : 'New to Vcation?'} <button onClick={() => { setMode(mode === 'register' ? 'login' : 'register'); setError(''); }}>{mode === 'register' ? 'Sign in' : 'Create an account'}</button></div>
+        <div className="auth-switch">{mode === 'register' ? 'Already have a space?' : mode==='forgot'?'Remembered your password?':'New to Vcation?'} <button onClick={() => { setMode(mode === 'register' || mode==='forgot' ? 'login' : 'register'); setError(''); setNotice(''); }}>{mode === 'register' || mode==='forgot' ? 'Sign in' : 'Create an account'}</button></div>
         <div className="demo-note"><FiInfoIcon/> <span><strong>{API_CONFIGURED?'Secure account mode.':'Interactive preview.'}</strong> {API_CONFIGURED?'Your account and travel records are handled by the Vcation API.':'This hosted preview stores data in this browser only. It does not sync across devices or users.'}</span></div>
-        {!API_CONFIGURED&&<button className="demo-enter" onClick={() => onEnter({ id: 'demo-guest', name: 'Demo Traveller', email: 'demo@vcation.local', mode: 'browser-demo' })}>Explore with a demo profile <FiArrowUpRight/></button>}
+        {mode==='login'&&!API_CONFIGURED&&<button className="demo-enter" onClick={() => onEnter({ id: 'demo-guest', name: 'Demo Traveller', email: 'demo@vcation.local', mode: 'browser-demo' })}>Explore with a demo profile <FiArrowUpRight/></button>}
       </div>
     </div>
   </div>;

@@ -53,7 +53,7 @@ export function mapApiTrip(trip) {
     startDate: trip.startDate,
     endDate: trip.endDate,
     travellers: trip.travellers,
-    tripType: trip.tripType || 'LEISURE',
+    tripType: (trip.tripType || 'LEISURE').toLowerCase().replace(/^\w/, character => character.toUpperCase()),
     startingLocation: trip.startingLocation || '',
     interests: (() => { try { return JSON.parse(trip.interestsJson || '[]'); } catch { return []; } })(),
     budget: trip.budgetAmount == null ? 0 : Number(trip.budgetAmount),

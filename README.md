@@ -63,6 +63,10 @@ Leave this variable unset to keep the public browser demo. Set it to the public 
 
 The backend CORS variable `VCATION_ALLOWED_ORIGINS` must include `https://janani-shakthi.github.io`.
 
+## Password recovery
+
+Forgot-password recovery uses optional SMTP delivery. It is disabled until `VCATION_MAIL_ENABLED=true` and the SMTP host, username/password and verified sender address are configured on the backend. Reset tokens are one-time and expire after 30 minutes. The email service is not needed for the browser-only demo.
+
 ## Optional AI itinerary provider
 
 The backend can use the OpenAI Responses API with structured JSON output when `VCATION_AI_ENABLED=true` and `OPENAI_API_KEY` is configured on the backend host. Without the key, the deterministic rule-based itinerary preview is used. Keep the key on the server only. Provider usage is billed separately; the AI option is deliberately disabled by default.

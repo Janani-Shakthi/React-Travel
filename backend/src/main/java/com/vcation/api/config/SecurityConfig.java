@@ -30,7 +30,7 @@ public class SecurityConfig {
     @Bean SecurityFilterChain securityFilterChain(HttpSecurity http,TokenAuthenticationFilter filter) throws Exception {
         return http.cors(Customizer.withDefaults()).csrf(csrf->csrf.disable())
             .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth->auth.requestMatchers("/api/v1/health","/api/v1/auth/register","/api/v1/auth/login").permitAll().anyRequest().authenticated())
+            .authorizeHttpRequests(auth->auth.requestMatchers("/api/v1/health","/api/v1/auth/register","/api/v1/auth/login","/api/v1/auth/forgot-password","/api/v1/auth/reset-password").permitAll().anyRequest().authenticated())
             .addFilterBefore(filter,UsernamePasswordAuthenticationFilter.class).build();
     }
 }

@@ -15,9 +15,9 @@ import java.util.UUID;
 @RequestMapping("/api/v1/profile")
 public class ProfileController {
     private final UserRepository users; private final TripRepository trips; private final ExpenseRepository expenses;
-    private final ItineraryVersionRepository itineraries; private final SavedPlaceRepository places; private final AuthService auth;
-    public ProfileController(UserRepository users,TripRepository trips,ExpenseRepository expenses,ItineraryVersionRepository itineraries,SavedPlaceRepository places,AuthService auth){
-        this.users=users;this.trips=trips;this.expenses=expenses;this.itineraries=itineraries;this.places=places;this.auth=auth;
+    private final ItineraryVersionRepository itineraries; private final SavedPlaceRepository places; private final AuthService auth; private final PasswordResetTokenRepository resetTokens;
+    public ProfileController(UserRepository users,TripRepository trips,ExpenseRepository expenses,ItineraryVersionRepository itineraries,SavedPlaceRepository places,AuthService auth,PasswordResetTokenRepository resetTokens){
+        this.users=users;this.trips=trips;this.expenses=expenses;this.itineraries=itineraries;this.places=places;this.auth=auth;this.resetTokens=resetTokens;
     }
     @GetMapping public ProfileView get(){return view(user());}
     @PutMapping public ProfileView update(@Valid @RequestBody ProfileRequest body){
@@ -30,6 +30,7 @@ public class ProfileController {
     }
     @DeleteMapping @Transactional public void deleteAccount(){
         UUID id=CurrentUser.id();
+        resetTokens.deleteByUser_Id(id);
         for(var trip:trips.findByUser_IdOrderByCreatedAtDesc(id)){expenses.deleteByTrip_Id(trip.getId());itineraries.deleteByTrip_Id(trip.getId());}
         trips.deleteByUser_Id(id);places.deleteByUser_Id(id);users.deleteById(id);
     }

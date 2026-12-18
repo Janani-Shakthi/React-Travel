@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiHome, FiCompass, FiMap, FiPlus, FiCalendar, FiDollarSign, FiBookmark,
   FiAward, FiUser, FiLogOut, FiSearch, FiArrowUpRight, FiTrash2, FiEdit2,
-  FiCheck, FiX, FiDownload, FiRefreshCw, FiMapPin, FiArrowLeft,
+  FiCheck, FiX, FiDownload, FiRefreshCw, FiMapPin, FiArrowLeft, FiCopy,
   FiMenu, FiChevronDown, FiCheckCircle
 } from 'react-icons/fi';
 import hero from '../assets/2.jpg';
@@ -167,6 +167,7 @@ function Workspace({ user, onLogout }) {
   const [draft, setDraft] = useState(null);
   const [editingTrip, setEditingTrip] = useState(null);
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState(null);
   const [placeFormOpen, setPlaceFormOpen] = useState(false);
   const [profileName, setProfileName] = useState(user.name);
   const [preferences, setPreferences] = useState(() => normalizePreferences(data.preferences));
@@ -312,6 +313,20 @@ function Workspace({ user, onLogout }) {
     } catch (requestError) { showRequestError(requestError.message, 'Could not record this expense.'); }
   };
 
+  const updateExpense = async (expense) => {
+    try {
+      let saved = expense;
+      if (isApiUser) {
+        const response = await apiRequest(`/api/v1/trips/${expense.tripId}/expenses/${expense.id}`, { method: 'PUT', body: {
+          category: expense.category, description: expense.description, amount: Number(expense.amount), expenseDate: expense.date
+        }});
+        saved = mapApiExpense(response, expense.tripId);
+      }
+      setData(prev => ({ ...prev, expenses: prev.expenses.map(item => item.id === expense.id ? saved : item) }));
+      setExpenseFormOpen(false); setEditingExpense(null); setToast('Expense updated.');
+    } catch (requestError) { showRequestError(requestError.message, 'Could not update this expense.'); }
+  };
+
   const removeExpense = async (id) => {
     if (!window.confirm('Remove this expense?')) return;
     const expense = expenses.find(item => item.id === id);
@@ -428,6 +443,18 @@ function Workspace({ user, onLogout }) {
     } catch (requestError) { showRequestError(requestError.message, 'Could not update this budget.'); }
   };
 
+  const changeAccountPassword = async ({ currentPassword, newPassword }) => {
+    if (!isApiUser) return false;
+    try {
+      await apiRequest('/api/v1/profile/password', { method: 'POST', body: { currentPassword, newPassword } });
+      setToast('Your password has been changed.');
+      return true;
+    } catch (requestError) {
+      showRequestError(requestError.message, 'Could not change your password.');
+      return false;
+    }
+  };
+
   const saveProfile = async () => {
     try {
       if (isApiUser) await apiRequest('/api/v1/profile', { method: 'PUT', body: {
@@ -467,17 +494,17 @@ function Workspace({ user, onLogout }) {
       {remoteLoading&&<div className="api-status">Syncing your Vcation account…</div>}{remoteError&&<div className="api-warning" role="alert">{remoteError} <button onClick={()=>window.location.reload()}>Retry</button></div>}
       <main className="workspace-content">
         {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} go={setSection}/>}
-        {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onComplete={completeTrip} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
+        {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onDuplicate={trip => addTrip({ ...trip, id: undefined, name: `${trip.name} (copy)` })} onComplete={completeTrip} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
         {section === 'create' && <CreateTripPage onCreate={addTrip} editingTrip={editingTrip} onUpdate={updateTrip} onCancel={() => { setEditingTrip(null); setSection('trips'); }}/>}
         {section === 'itineraries' && <ItineraryPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} versions={activeItineraries} draft={draft} setDraft={setDraft} onGenerate={generateItinerary} onSave={saveItinerary} onApply={applyItineraryVersion} onDelete={deleteItineraryVersion}/>}
-        {section === 'budget' && <BudgetPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} expenses={expenses.filter(e => e.tripId === currentTrip?.id)} totals={totals} onAdd={() => setExpenseFormOpen(true)} onDelete={removeExpense} onBudget={updateBudget}/>}
+        {section === 'budget' && <BudgetPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} expenses={expenses.filter(e => e.tripId === currentTrip?.id)} totals={totals} onAdd={() => { setEditingExpense(null); setExpenseFormOpen(true); }} onEdit={expense => { setEditingExpense(expense); setExpenseFormOpen(true); }} onDelete={removeExpense} onBudget={updateBudget}/>}
         {section === 'saved' && <SavedPlacesPage places={savedPlaces} search={search} setSearch={setSearch} onAdd={() => setPlaceFormOpen(true)} onDelete={removePlace}/>}
         {section === 'wrapped' && <WrappedPage trips={trips}/>}
-        {section === 'profile' && <ProfilePage user={user} isApiUser={isApiUser} profileName={profileName} setProfileName={setProfileName} preferences={preferences} setPreferences={setPreferences} onSave={saveProfile} onDelete={deleteProfile}/>}
+        {section === 'profile' && <ProfilePage user={user} isApiUser={isApiUser} profileName={profileName} setProfileName={setProfileName} preferences={preferences} setPreferences={setPreferences} onSave={saveProfile} onChangePassword={changeAccountPassword} onDelete={deleteProfile}/>}
       </main>
       {toast && <div className="toast"><FiCheckCircle/>{toast}</div>}
     </div>
-    {expenseFormOpen && <ExpenseModal currency={currentTrip?.currency || 'INR'} onClose={() => setExpenseFormOpen(false)} onSave={addExpense}/>}
+    {expenseFormOpen && <ExpenseModal currency={currentTrip?.currency || 'INR'} existingExpense={editingExpense} onClose={() => { setExpenseFormOpen(false); setEditingExpense(null); }} onSave={addExpense} onUpdate={updateExpense}/>}
     {placeFormOpen && <PlaceModal onClose={() => setPlaceFormOpen(false)} onSave={addPlace}/>}
   </div>;
 }
@@ -500,16 +527,16 @@ function Dashboard({ user, trips, savedPlaces, go }) {
   </>;
 }
 
-function TripsPage({ trips, filter, setFilter, search, setSearch, onCreate, onComplete, onEdit, onDelete, onView }) {
+function TripsPage({ trips, filter, setFilter, search, setSearch, onCreate, onDuplicate, onComplete, onEdit, onDelete, onView }) {
   const filtered = trips.filter(t => (filter === 'All' || (filter === 'Upcoming' ? t.status !== 'COMPLETED' && t.endDate >= todayISO() : filter === 'Completed' ? t.status === 'COMPLETED' : t.startDate <= todayISO() && t.endDate >= todayISO())) && (t.name + t.destination).toLowerCase().includes(search.toLowerCase()));
   return <><PageIntro eyebrow="YOUR JOURNEYS" title="My Trips" description="Every journey begins with a little idea." action={<button className="button button-green" onClick={onCreate}><FiPlus/> Create a trip</button>}/>
     <div className="list-toolbar"><div className="tab-list">{['All','Upcoming','Ongoing','Completed'].map(x => <button key={x} className={filter===x?'selected':''} onClick={()=>setFilter(x)}>{x}</button>)}</div><label className="small-search"><FiSearch/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a trip"/></label></div>
-    {filtered.length ? <div className="trip-card-grid">{filtered.map((t,index) => <TripCard key={t.id} trip={t} index={index} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onView={onView}/>)}</div> : <EmptyState title={trips.length ? 'No trips match this view' : 'Your travel story starts with one trip'} text={trips.length ? 'Try another filter or search term.' : 'Add a destination, choose your dates and start shaping your next adventure.'} action={<button className="button button-green" onClick={onCreate}><FiPlus/> Create your first trip</button>}/>}
+    {filtered.length ? <div className="trip-card-grid">{filtered.map((t,index) => <TripCard key={t.id} trip={t} index={index} onDuplicate={onDuplicate} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onView={onView}/>)}</div> : <EmptyState title={trips.length ? 'No trips match this view' : 'Your travel story starts with one trip'} text={trips.length ? 'Try another filter or search term.' : 'Add a destination, choose your dates and start shaping your next adventure.'} action={<button className="button button-green" onClick={onCreate}><FiPlus/> Create your first trip</button>}/>}
   </>;
 }
-function TripCard({ trip, index, onComplete, onEdit, onDelete, onView }) {
+function TripCard({ trip, index, onDuplicate, onComplete, onEdit, onDelete, onView }) {
   const image = getTravelImage(trip.destination,index);
-  return <article className="trip-card"><button className="trip-card-image" style={{backgroundImage:`linear-gradient(0deg,rgba(20,45,34,.42),transparent 60%),url(${image})`}} onClick={()=>onView(trip.id)} aria-label={`Open ${trip.name}`}><span className="trip-status">{trip.status === 'COMPLETED' ? 'COMPLETED' : trip.status}</span><strong>{trip.destination}</strong></button><div className="trip-card-body"><div className="trip-card-dates"><FiCalendar/>{dateLabel(trip.startDate,{day:'numeric',month:'short'})} – {dateLabel(trip.endDate,{day:'numeric',month:'short',year:'numeric'})}</div><h3>{trip.name}</h3><p>{trip.travellers} traveller{trip.travellers===1?'':'s'} · {trip.tripType}</p><div className="trip-card-footer"><button onClick={()=>onView(trip.id)}>Open trip <FiArrowUpRight/></button><div className="trip-actions"><button title="Edit trip" onClick={()=>onEdit(trip)}><FiEdit2/></button>{trip.status!=='COMPLETED'&&<button title="Mark complete" onClick={()=>onComplete(trip.id)}><FiCheck/></button>}<button title="Delete trip" onClick={()=>onDelete(trip.id)}><FiTrash2/></button></div></div></div></article>;
+  return <article className="trip-card"><button className="trip-card-image" style={{backgroundImage:`linear-gradient(0deg,rgba(20,45,34,.42),transparent 60%),url(${image})`}} onClick={()=>onView(trip.id)} aria-label={`Open ${trip.name}`}><span className="trip-status">{trip.status === 'COMPLETED' ? 'COMPLETED' : trip.status}</span><strong>{trip.destination}</strong></button><div className="trip-card-body"><div className="trip-card-dates"><FiCalendar/>{dateLabel(trip.startDate,{day:'numeric',month:'short'})} – {dateLabel(trip.endDate,{day:'numeric',month:'short',year:'numeric'})}</div><h3>{trip.name}</h3><p>{trip.travellers} traveller{trip.travellers===1?'':'s'} · {trip.tripType}</p><div className="trip-card-footer"><button onClick={()=>onView(trip.id)}>Open trip <FiArrowUpRight/></button><div className="trip-actions"><button title="Duplicate trip" onClick={()=>onDuplicate(trip)}><FiCopy/></button><button title="Edit trip" onClick={()=>onEdit(trip)}><FiEdit2/></button>{trip.status!=='COMPLETED'&&<button title="Mark complete" onClick={()=>onComplete(trip.id)}><FiCheck/></button>}<button title="Delete trip" onClick={()=>onDelete(trip.id)}><FiTrash2/></button></div></div></div></article>;
 }
 
 function CreateTripPage({ onCreate, editingTrip, onUpdate, onCancel }) {
@@ -572,7 +599,7 @@ function ItineraryPage({ trips, currentTrip, selectedTrip, setSelectedTrip, vers
   </>;
 }
 
-function BudgetPage({ trips, currentTrip, selectedTrip, setSelectedTrip, expenses, totals, onAdd, onDelete, onBudget }) {
+function BudgetPage({ trips, currentTrip, selectedTrip, setSelectedTrip, expenses, totals, onAdd, onEdit, onDelete, onBudget }) {
   const [budgetEdit, setBudgetEdit] = useState(false);
   const [budgetValue, setBudgetValue] = useState(currentTrip?.budget||'');
   const categories = ['Stay','Food','Transport','Activities','Shopping','Other'];
@@ -582,7 +609,7 @@ function BudgetPage({ trips, currentTrip, selectedTrip, setSelectedTrip, expense
     {!trips.length?<EmptyState title="Add a trip to plan its budget" text="Every expense belongs to a trip, so start by creating one."/>:<><div className="itinerary-toolbar"><label className="select-trip">Choose a trip<select value={currentTrip?.id||''} onChange={e=>setSelectedTrip(e.target.value)}>{trips.map(t=><option value={t.id} key={t.id}>{t.name} · {t.destination}</option>)}</select></label><button className="button button-green" onClick={onAdd}><FiPlus/> Add expense</button></div>
     <div className="budget-stat-grid"><div className="budget-stat"><span>Trip budget</span><strong>{currentTrip?.budget?money(currentTrip.budget,currentTrip.currency):'Not set'}</strong><button onClick={()=>setBudgetEdit(!budgetEdit)}><FiEdit2/> {budgetEdit?'Cancel':'Set budget'}</button>{budgetEdit&&<div className="inline-budget"><input type="number" min="0" value={budgetValue} onChange={e=>setBudgetValue(e.target.value)} placeholder="Budget amount"/><button onClick={()=>{onBudget(budgetValue);setBudgetEdit(false);}}>Save</button></div>}</div><div className="budget-stat"><span>Recorded spending</span><strong>{money(totals.spent,currentTrip?.currency)}</strong><small>Based on expenses you added</small></div><div className="budget-stat"><span>Remaining</span><strong>{currentTrip?.budget?money(totals.remaining,currentTrip.currency):'—'}</strong><small>{currentTrip?.budget?'Budget minus recorded spending':'Set a budget to see remaining funds'}</small></div></div>
     <div className="budget-main-grid"><section className="panel"><div className="panel-heading"><div><span className="eyebrow">WHERE IT GOES</span><h2>Spending by category</h2></div></div>{breakdown.length?<><div className="donut-wrap"><div className="donut" style={{background:`conic-gradient(${breakdown.map((b,i)=>{const total=breakdown.reduce((s,x)=>s+x.amount,0);const before=breakdown.slice(0,i).reduce((s,x)=>s+x.amount,0);const start=before/total*100;const end=(before+b.amount)/total*100;return `${b.color} ${start}% ${end}%`;}).join(',')})`}}><div><strong>{money(totals.spent,currentTrip?.currency)}</strong><small>Total recorded</small></div></div><div className="legend-list">{breakdown.map(b=><div key={b.name}><i style={{background:b.color}}/><span>{b.name}</span><strong>{money(b.amount,currentTrip?.currency)}</strong></div>)}</div></div></>:<EmptyState title="No expenses recorded yet" text="Add your first expense to see a category breakdown."/>}</section>
-      <section className="panel"><div className="panel-heading"><div><span className="eyebrow">RECENT ACTIVITY</span><h2>Expenses</h2></div><button className="quiet-link" onClick={onAdd}>Add new <FiPlus/></button></div>{expenses.length?<div className="expense-list">{expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=><div className="expense-row" key={e.id}><span className="expense-dot">{e.category==='Food'?'◒':e.category==='Transport'?'↗':e.category==='Stay'?'⌂':'✳'}</span><div><strong>{e.description}</strong><small>{e.category} · {dateLabel(e.date,{day:'numeric',month:'short',year:'numeric'})}</small></div><strong>{money(e.amount,e.currency)}</strong><button onClick={()=>onDelete(e.id)} aria-label="Delete expense"><FiTrash2/></button></div>)}</div>:<p className="muted-small">Nothing recorded yet. Expenses you add will appear here.</p>}</section></div></>}
+      <section className="panel"><div className="panel-heading"><div><span className="eyebrow">RECENT ACTIVITY</span><h2>Expenses</h2></div><button className="quiet-link" onClick={onAdd}>Add new <FiPlus/></button></div>{expenses.length?<div className="expense-list">{expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=><div className="expense-row" key={e.id}><span className="expense-dot">{e.category==='Food'?'◒':e.category==='Transport'?'↗':e.category==='Stay'?'⌂':'✳'}</span><div><strong>{e.description}</strong><small>{e.category} · {dateLabel(e.date,{day:'numeric',month:'short',year:'numeric'})}</small></div><strong>{money(e.amount,e.currency)}</strong><button onClick={()=>onEdit(e)} aria-label="Edit expense"><FiEdit2/></button><button onClick={()=>onDelete(e.id)} aria-label="Delete expense"><FiTrash2/></button></div>)}</div>:<p className="muted-small">Nothing recorded yet. Expenses you add will appear here.</p>}</section></div></>}
   </>;
 }
 
@@ -621,18 +648,51 @@ function WrappedPage({ trips }) {
   </div>;
 }
 
-function ProfilePage({ user, isApiUser, profileName, setProfileName, preferences, setPreferences, onSave, onDelete }) {
+function ProfilePage({ user, isApiUser, profileName, setProfileName, preferences, setPreferences, onSave, onChangePassword, onDelete }) {
   const toggleInterest=x=>setPreferences(p=>({...p,interests:(Array.isArray(p.interests)?p.interests:[]).includes(x)?p.interests.filter(i=>i!==x):[...(Array.isArray(p.interests)?p.interests:[]),x]}));
   return <><PageIntro eyebrow="YOUR SPACE, YOUR WAY" title="Profile Settings" description="Keep your details and travel preferences up to date."/>
-    <div className="profile-layout"><section className="panel profile-card"><span className="eyebrow">PERSONAL INFORMATION</span><div className="profile-avatar">{(profileName||'D').slice(0,1).toUpperCase()}</div><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)}/></label><label>Email address<input value={user.email} disabled/></label><p className="muted-small">Email is fixed in this browser preview.</p><button className="button button-green" onClick={onSave}>Save profile <FiCheck/></button></section>
+    <div className="profile-layout"><section className="panel profile-card"><span className="eyebrow">PERSONAL INFORMATION</span><div className="profile-avatar">{(profileName||'D').slice(0,1).toUpperCase()}</div><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)}/></label><label>Email address<input value={user.email} disabled/></label><p className="muted-small">{isApiUser?'Email address is linked to your account.':'Email is fixed in this browser preview.'}</p><button className="button button-green" onClick={onSave}>Save profile <FiCheck/></button></section>
       <section className="panel"><span className="eyebrow">TRAVEL PREFERENCES</span><h2>What kind of traveller are you?</h2><label>Travel style<select value={preferences.style} onChange={e=>setPreferences(p=>({...p,style:e.target.value}))}><option>Balanced</option><option>Budget-conscious</option><option>Comfort-first</option><option>Adventure-led</option><option>Slow travel</option></select></label><label>Preferred pace<select value={preferences.pace} onChange={e=>setPreferences(p=>({...p,pace:e.target.value}))}><option>Balanced</option><option>Relaxed</option><option>Full days</option></select></label><label>Interests</label><div className="interest-pills">{['Nature','Food','Culture','Photography','Shopping','Adventure','Relaxation','History'].map(x=><button className={preferences.interests.includes(x)?'chosen':''} key={x} onClick={()=>toggleInterest(x)}>{preferences.interests.includes(x)?'✓ ':''}{x}</button>)}</div><button className="button button-green" onClick={onSave}>Save preferences <FiCheck/></button></section>
-    </div><section className="danger-zone"><div><strong>{isApiUser?'Delete your account':'Delete browser demo data'}</strong><p>{isApiUser?'Permanently remove your account and its trips, itineraries, expenses and saved places.':'Remove trips, saved places, expenses and this demo session from this browser.'}</p></div><button onClick={onDelete}><FiTrash2/> {isApiUser?'Delete account':'Delete demo data'}</button></section>
+    </div>
+    <section className="panel profile-security"><span className="eyebrow">ACCOUNT SECURITY</span><h2>Change password</h2>{isApiUser?<PasswordChangeForm onChange={onChangePassword}/>:<p className="muted-small">Password changes are available when a real Vcation account is connected. Browser demo mode does not use a real password.</p>}</section>
+    <section className="danger-zone"><div><strong>{isApiUser?'Delete your account':'Delete browser demo data'}</strong><p>{isApiUser?'Permanently remove your account and its trips, itineraries, expenses and saved places.':'Remove trips, saved places, expenses and this demo session from this browser.'}</p></div><button onClick={onDelete}><FiTrash2/> {isApiUser?'Delete account':'Delete demo data'}</button></section>
   </>;
 }
 
-function ExpenseModal({ currency, onClose, onSave }) {
-  const [form,setForm]=useState({category:'Food',description:'',amount:'',date:todayISO()});
-  return <ModalShell title="Add an expense" onClose={onClose}><form onSubmit={e=>{e.preventDefault();if(Number(form.amount)<=0)return;onSave({...form,amount:Number(form.amount)});}}><label>Category<select value={form.category} onChange={e=>setForm(p=>({...p,category:e.target.value}))}>{['Stay','Food','Transport','Activities','Shopping','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label>Description<input required value={form.description} onChange={e=>setForm(p=>({...p,description:e.target.value}))} placeholder="e.g. Dinner at a local café"/></label><div className="form-two"><label>Amount ({currency})<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={e=>setForm(p=>({...p,amount:e.target.value}))}/></label><label>Date<input type="date" required value={form.date} onChange={e=>setForm(p=>({...p,date:e.target.value}))}/></label></div><div className="modal-actions"><button type="button" className="button button-outline-green" onClick={onClose}>Cancel</button><button className="button button-green">Save expense</button></div></form></ModalShell>;
+function PasswordChangeForm({ onChange }) {
+  const [currentPassword,setCurrentPassword]=useState('');
+  const [newPassword,setNewPassword]=useState('');
+  const [confirmPassword,setConfirmPassword]=useState('');
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  const submit=async event=>{
+    event.preventDefault();
+    setError('');
+    if(newPassword.length<8) return setError('Use at least 8 characters for the new password.');
+    if(newPassword!==confirmPassword) return setError('The new passwords do not match.');
+    setBusy(true);
+    const changed=await onChange({currentPassword,newPassword});
+    setBusy(false);
+    if(changed){setCurrentPassword('');setNewPassword('');setConfirmPassword('');}
+    else setError('Check your current password and try again.');
+  };
+  return <form className="password-change-form" onSubmit={submit}>
+    <label>Current password<input type="password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} autoComplete="current-password" required/></label>
+    <div className="form-two"><label>New password<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required/></label><label>Confirm new password<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required/></label></div>
+    {error&&<p className="form-error">{error}</p>}
+    <button className="button button-green" disabled={busy}>{busy?'Updating…':'Update password'} <FiCheck/></button>
+  </form>;
+}
+
+function ExpenseModal({ currency, existingExpense, onClose, onSave, onUpdate }) {
+  const [form,setForm]=useState(() => existingExpense ? {
+    category:existingExpense.category, description:existingExpense.description,
+    amount:String(existingExpense.amount), date:existingExpense.date
+  } : {category:'Food',description:'',amount:'',date:todayISO()});
+  const submit=event=>{event.preventDefault();if(Number(form.amount)<=0)return;const value={...form,amount:Number(form.amount)};
+    existingExpense ? onUpdate({...existingExpense,...value}) : onSave(value);
+  };
+  return <ModalShell title={existingExpense?"Edit an expense":"Add an expense"} onClose={onClose}><form onSubmit={submit}><label>Category<select value={form.category} onChange={e=>setForm(p=>({...p,category:e.target.value}))}>{['Stay','Food','Transport','Activities','Shopping','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label>Description<input required value={form.description} onChange={e=>setForm(p=>({...p,description:e.target.value}))} placeholder="e.g. Dinner at a local café"/></label><div className="form-two"><label>Amount ({currency})<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={e=>setForm(p=>({...p,amount:e.target.value}))}/></label><label>Date<input type="date" required value={form.date} onChange={e=>setForm(p=>({...p,date:e.target.value}))}/></label></div><div className="modal-actions"><button type="button" className="button button-outline-green" onClick={onClose}>Cancel</button><button className="button button-green">{existingExpense?'Save changes':'Save expense'}</button></div></form></ModalShell>;
 }
 function PlaceModal({ onClose, onSave }) {
   const [form,setForm]=useState({name:'',country:'',category:'Destination',note:'',image:''});

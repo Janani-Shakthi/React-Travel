@@ -1,7 +1,7 @@
 package com.vcation.api.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.vcation.api.entity.Trip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,7 +95,7 @@ public class OpenAiItineraryGenerator {
                 log.warn("AI itinerary returned an unexpected structure; using the rule-based fallback.");
                 return Optional.empty();
             }
-            ((com.fasterxml.jackson.databind.node.ObjectNode)parsed).put("source","AI-assisted itinerary");
+            ((tools.jackson.databind.node.ObjectNode)parsed).put("source","AI-assisted itinerary");
             return Optional.of(mapper.writeValueAsString(parsed));
         } catch(Exception ex) {
             log.warn("AI itinerary generation unavailable; using the rule-based fallback. Cause: {}",ex.getClass().getSimpleName());

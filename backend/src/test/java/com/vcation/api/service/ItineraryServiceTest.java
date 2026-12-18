@@ -1,7 +1,7 @@
 package com.vcation.api.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.vcation.api.entity.Trip;
 import com.vcation.api.repository.ItineraryVersionRepository;
 import org.junit.jupiter.api.Test;

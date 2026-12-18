@@ -21,6 +21,8 @@ import lake from '../assets/12.jpg';
 import coastalVillage from '../assets/j7.jpg';
 import nightMarket from '../assets/night.jpg';
 import { API_CONFIGURED, apiRequest, mapApiTrip, mapApiExpense, mapApiSavedPlace, mapApiItinerary } from '../services/api';
+import './demo.css';
+import { createDemoData } from '../services/demoData';
 
 const STORAGE_KEY = 'vcation.demo.data.v1';
 const SESSION_KEY = 'vcation.demo.session.v1';
@@ -36,7 +38,7 @@ const tomorrowISO = () => { const d = new Date(); d.setDate(d.getDate() + 1); re
 const uid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `vc-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const money = (amount, currency = 'INR') => new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(amount || 0));
 const dateLabel = (value, options = { day: 'numeric', month: 'short', year: 'numeric' }) => value ? new Date(value + 'T00:00:00').toLocaleDateString('en-IN', options) : 'Date not set';
-const readData = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { trips: [], expenses: [], savedPlaces: [], itineraries: {}, preferences: {} }; } catch { return { trips: [], expenses: [], savedPlaces: [], itineraries: {}, preferences: {} }; } };
+const readData = () => { try { const saved = localStorage.getItem(STORAGE_KEY); const parsed = saved ? JSON.parse(saved) : null; return parsed && typeof parsed === 'object' ? parsed : createDemoData(); } catch { return createDemoData(); } };
 const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } };
 
 const destinationIdeas = [
@@ -505,7 +507,7 @@ function Workspace({ user, onLogout }) {
       <header className="workspace-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><FiMenu/></button><div><span className="topbar-crumb">Workspace /</span><strong>{activeTitle}</strong></div></div><div className="topbar-right"><span className="demo-pill">{isApiUser?'ACCOUNT DATA':'DEMO DATA'}</span><button className="topbar-profile" onClick={() => setSection('profile')}><span className="avatar-small">{(user.name || 'D').slice(0,1).toUpperCase()}</span><span>{user.name}</span><FiChevronDown/></button><button className="topbar-signout" onClick={onLogout}><FiLogOut/><span>Sign out</span></button></div></header>
       {remoteLoading&&<div className="api-status">Syncing your Vcation account…</div>}{remoteError&&<div className="api-warning" role="alert">{remoteError} <button onClick={()=>window.location.reload()}>Retry</button></div>}
       <main className="workspace-content">
-        {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} go={setSection}/>}
+        {section === 'dashboard' && <Dashboard user={user} trips={trips} savedPlaces={savedPlaces} go={setSection} isDemo={!isApiUser}/>}
         {section === 'trips' && <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} search={search} setSearch={setSearch} onCreate={() => setSection('create')} onDuplicate={trip => addTrip({ ...trip, id: undefined, name: `${trip.name} (copy)` })} onComplete={completeTrip} onEdit={t => { setEditingTrip(t); setSection('create'); }} onDelete={removeTrip} onView={id => { setSelectedTrip(id); setSection('itineraries'); }}/>}
         {section === 'create' && <CreateTripPage onCreate={addTrip} editingTrip={editingTrip} onUpdate={updateTrip} onCancel={() => { setEditingTrip(null); setSection('trips'); }}/>}
         {section === 'itineraries' && <ItineraryPage trips={trips} currentTrip={currentTrip} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} versions={activeItineraries} draft={draft} setDraft={setDraft} onGenerate={generateItinerary} onSave={saveItinerary} onApply={applyItineraryVersion} onDelete={deleteItineraryVersion}/>}
@@ -527,10 +529,10 @@ function PageIntro({ eyebrow, title, description, action, children }) {
 function StatCard({ label, value, note, icon: Icon }) { return <div className="stat-card"><div className="stat-icon"><Icon/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>; }
 function EmptyState({ title, text, action, icon = '✳' }) { return <div className="empty-state"><span className="empty-illustration">{icon}</span><h3>{title}</h3><p>{text}</p>{action}</div>; }
 
-function Dashboard({ user, trips, savedPlaces, go }) {
+function Dashboard({ user, trips, savedPlaces, go, isDemo }) {
   const upcoming = trips.filter(t => t.status !== 'COMPLETED' && t.endDate >= todayISO());
   const completed = trips.filter(t => t.status === 'COMPLETED');
-  return <><PageIntro eyebrow="YOUR TRAVEL SPACE" title={`A little more room to wander, ${(user.name || 'traveller').split(' ')[0]}.`} description="Your trips, plans and little travel details — all together." action={<button className="button button-green" onClick={() => go('create')}><FiPlus/> Plan a new trip</button>}/>
+  return <>{isDemo && <div className="demo-sample-note" role="note"><strong>Sample workspace</strong><span>These example trips and expenses are stored only in this browser. Try editing them, or create your own journey.</span></div>}<PageIntro eyebrow="YOUR TRAVEL SPACE" title={`A little more room to wander, ${(user.name || 'traveller').split(' ')[0]}.`} description="Your trips, plans and little travel details — all together." action={<button className="button button-green" onClick={() => go('create')}><FiPlus/> Plan a new trip</button>}/>
     <div className="stats-grid"><StatCard label="Trips planned" value={trips.length} note="Your journeys in one place" icon={FiMap}/><StatCard label="Places explored" value={new Set(completed.map(t => t.destination)).size} note="From completed trips" icon={FiCompass}/><StatCard label="Travel days" value={completed.reduce((n,t)=>n+Math.max(1,Math.round((new Date(t.endDate)-new Date(t.startDate))/86400000)+1),0)} note="Based on completed trips" icon={FiCalendar}/><StatCard label="Saved places" value={savedPlaces.length} note="Ideas for another day" icon={FiBookmark}/></div>
     <div className="dashboard-grid"><section className="panel trips-panel"><div className="panel-heading"><div><span className="eyebrow">COMING UP</span><h2>Your trips</h2></div><button className="quiet-link" onClick={() => go('trips')}>View all <FiArrowUpRight/></button></div>
       {upcoming.length ? <div className="upcoming-list">{upcoming.slice(0,3).map((t,index) => <div className="upcoming-row" key={t.id}><div className="mini-trip-image" style={{backgroundImage:`url(${getTravelImage(t.destination,index)})`}}/><div className="upcoming-copy"><strong>{t.name}</strong><span><FiMapPin/>{t.destination}</span><small><FiCalendar/>{dateLabel(t.startDate,{day:'numeric',month:'short'})} – {dateLabel(t.endDate,{day:'numeric',month:'short',year:'numeric'})}</small></div><span className="status-tag">{t.status === 'COMPLETED' ? 'Completed' : 'Planned'}</span></div>)}</div> : <EmptyState title="Your next adventure starts here" text="Create your first trip and bring your ideas together." action={<button className="button button-green" onClick={() => go('create')}>Create your first trip <FiArrowUpRight/></button>}/>}

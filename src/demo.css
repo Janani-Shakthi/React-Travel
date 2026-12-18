@@ -1,0 +1,26 @@
+.demo-sample-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid #dce7dc;
+  border-radius: 12px;
+  background: #f5f8f3;
+  color: #315e49;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.demo-sample-note strong {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+.demo-sample-note span {
+  color: #66776b;
+}
+@media (max-width: 640px) {
+  .demo-sample-note {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

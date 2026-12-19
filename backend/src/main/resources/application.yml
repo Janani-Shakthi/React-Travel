@@ -30,7 +30,7 @@ spring:
       write-dates-as-timestamps: false
 vcation:
   security:
-    token-secret: ${VCATION_TOKEN_SECRET:local-development-secret-change-before-deploy-2026}
+    token-secret: ${VCATION_TOKEN_SECRET}
     token-hours: 24
   cors:
     allowed-origins: ${VCATION_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,https://janani-shakthi.github.io}

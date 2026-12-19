@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import coast from '../assets/1.jpg';
-import japan from '../assets/img.jpg';
-import paris from '../assets/3.jpg';
-import mountain from '../assets/4.jpg';
-import venice from '../assets/5.jpg';
-import resort from '../assets/6.jpg';
-import island from '../assets/8.jpg';
-import desert from '../assets/9.jpg';
-import forest from '../assets/10.jpg';
-import village from '../assets/11.jpg';
+import coast from '../assets/A.jpg';
+import japan from '../assets/J.jpg';
+import paris from '../assets/B.jpg';
+import mountain from '../assets/C.jpg';
+import venice from '../assets/D.jpg';
+import resort from '../assets/E.jpg';
+import island from '../assets/F.jpg';
+import desert from '../assets/G.jpg';
+import forest from '../assets/H.jpg';
+import village from '../assets/I.jpg';
 
 const places = [
   { name: 'Ha Long Bay', country: 'Vietnam', category: 'Nature', image: coast, description: 'Drift between dramatic limestone islands.' },

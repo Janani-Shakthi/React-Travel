@@ -191,7 +191,7 @@ The health endpoint intentionally returns service-unavailable when it cannot acq
 
 - Spring Security is stateless; the frontend sends a bearer token for protected API requests.
 - Password hashes use BCrypt.
-- Access tokens are signed with HMAC-SHA256 and are configured to expire after 24 hours.
+- Access tokens are signed with HMAC-SHA256 and are configured to expire after 24 hours. Startup rejects a missing/short signing secret (minimum 32 characters) and a token lifetime shorter than one hour.
 - The authentication filter validates token signature/expiry before setting the current user.
 - Service queries and controllers scope records to the authenticated user.
 - CORS is configured through `VCATION_ALLOWED_ORIGINS`.

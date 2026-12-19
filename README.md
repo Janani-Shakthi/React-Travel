@@ -12,7 +12,7 @@ Choose **Explore with a demo profile** on the sign-in screen. No registration, p
 
 The browser demo starts with sample trips, an itinerary, expenses and saved places so visitors can try the workspace immediately. Demo changes are stored in that browser only; they do not sync across devices or visitors. The Profile page can clear the local demo data.
 
-See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough and an honest explanation of the demo boundaries.
+See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/PROJECT_HANDOVER.md](./docs/PROJECT_HANDOVER.md) for architecture, schema and API details, and [docs/TEST_CHECKLIST.md](./docs/TEST_CHECKLIST.md) for manual verification.
 
 ## Features
 

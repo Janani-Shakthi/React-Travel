@@ -2,6 +2,7 @@ package com.vcation.api.security;
 
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
+import java.util.Base64;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TokenServiceTest {

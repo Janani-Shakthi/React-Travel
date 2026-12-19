@@ -14,6 +14,8 @@ The browser demo starts with sample trips, an itinerary, expenses and saved plac
 
 See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/PROJECT_HANDOVER.md](./docs/PROJECT_HANDOVER.md) for architecture, schema and API details, and [docs/TEST_CHECKLIST.md](./docs/TEST_CHECKLIST.md) for manual verification.
 
+For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](./docs/WINDOWS_LOCAL_SETUP.md) to install/check MySQL Server, run Spring Boot locally and exercise the APIs.
+
 ## Features
 
 ### Explore

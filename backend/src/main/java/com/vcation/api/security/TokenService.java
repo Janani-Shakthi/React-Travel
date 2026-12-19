@@ -13,6 +13,11 @@ public class TokenService {
     private final Base64.Encoder encoder=Base64.getUrlEncoder().withoutPadding();
     private final Base64.Decoder decoder=Base64.getUrlDecoder();
     public TokenService(@Value("${vcation.security.token-secret}") String secret,@Value("${vcation.security.token-hours:24}") long tokenHours) {
+        if(secret==null || secret.length()<32 || secret.toLowerCase(java.util.Locale.ROOT).contains("replace_with")
+                || secret.toLowerCase(java.util.Locale.ROOT).contains("change_me")) {
+            throw new IllegalArgumentException("VCATION_TOKEN_SECRET must be a unique secret of at least 32 characters.");
+        }
+        if(tokenHours<1) throw new IllegalArgumentException("Token lifetime must be at least one hour.");
         this.secret=secret; this.tokenHours=tokenHours;
     }
     public String create(UUID userId) {
@@ -25,7 +30,7 @@ public class TokenService {
             String[] parts=token.split("\\.",2);
             if(parts.length!=2||!java.security.MessageDigest.isEqual(sign(parts[0]),decoder.decode(parts[1]))) return null;
             String[] values=new String(decoder.decode(parts[0]),StandardCharsets.UTF_8).split(":",2);
-            if(values.length!=2||Long.parseLong(values[1])<Instant.now().getEpochSecond()) return null;
+            if(values.length!=2||Long.parseLong(values[1])<=Instant.now().getEpochSecond()) return null;
             return UUID.fromString(values[0]);
         } catch(Exception ignored) { return null; }
     }

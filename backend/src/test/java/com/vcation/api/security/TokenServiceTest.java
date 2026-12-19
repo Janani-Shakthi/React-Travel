@@ -21,12 +21,18 @@ class TokenServiceTest {
     }
 
     @Test
-    void rejectsExpiredToken() {
-        TokenService service = new TokenService("unit-test-secret-that-is-long-enough", 1);
-        String token = service.create(UUID.randomUUID());
-        // A token issued with a one-hour lifetime is valid; the expiry boundary
-        // is enforced with an inclusive comparison by verifyAndGetUserId.
-        assertNotNull(service.verifyAndGetUserId(token));
+    void rejectsExpiredToken() throws Exception {
+        String secret = "unit-test-secret-that-is-long-enough";
+        TokenService service = new TokenService(secret, 24);
+        UUID userId = UUID.randomUUID();
+        String expiredPayload = Base64.getUrlEncoder().withoutPadding().encodeToString(
+                (userId + ":" + (java.time.Instant.now().getEpochSecond() - 1)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+        String signature = Base64.getUrlEncoder().withoutPadding().encodeToString(
+                mac.doFinal(expiredPayload.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
+        assertNull(service.verifyAndGetUserId(expiredPayload + "." + signature));
     }
 
     @Test

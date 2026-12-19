@@ -38,7 +38,30 @@ const tomorrowISO = () => { const d = new Date(); d.setDate(d.getDate() + 1); re
 const uid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `vc-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const money = (amount, currency = 'INR') => new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(amount || 0));
 const dateLabel = (value, options = { day: 'numeric', month: 'short', year: 'numeric' }) => value ? new Date(value + 'T00:00:00').toLocaleDateString('en-IN', options) : 'Date not set';
-const readData = () => { try { const saved = localStorage.getItem(STORAGE_KEY); const parsed = saved ? JSON.parse(saved) : null; return parsed && typeof parsed === 'object' ? parsed : createDemoData(); } catch { return createDemoData(); } };
+const readData = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    if (!parsed || typeof parsed !== 'object') return createDemoData();
+
+    const hasSavedRecords = ['trips', 'expenses', 'savedPlaces'].some(
+      key => Array.isArray(parsed[key]) && parsed[key].length > 0
+    ) || Object.values(parsed.itineraries || {}).some(
+      versions => Array.isArray(versions) && versions.length > 0
+    );
+
+    // Older public previews may have stored an empty workspace before sample
+    // data was introduced. Seed only those empty legacy workspaces and preserve
+    // any preferences the visitor may already have changed.
+    if (!hasSavedRecords && !parsed.demoSeeded) {
+      const sample = createDemoData();
+      return { ...sample, preferences: parsed.preferences || sample.preferences };
+    }
+    return parsed;
+  } catch {
+    return createDemoData();
+  }
+};
 const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } };
 
 const destinationIdeas = [

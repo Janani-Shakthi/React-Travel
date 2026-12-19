@@ -158,6 +158,42 @@ export function createDemoData() {
                 { time: 'Afternoon', title: 'Discover Nishiki Market', detail: 'Explore local ingredients and food stalls.' },
                 { time: 'Evening', title: 'Explore Gion', detail: 'Walk respectfully through the neighbourhood and enjoy the atmosphere.' }
               ]
+            },
+            {
+              day: 3,
+              date: dateOffset(37),
+              activities: [
+                { time: 'Morning', title: 'Explore Arashiyama', detail: 'Start early and enjoy the riverside scenery at a relaxed pace.' },
+                { time: 'Afternoon', title: 'Visit a nearby garden', detail: 'Choose one garden or cultural site rather than rushing between stops.' },
+                { time: 'Evening', title: 'Try a neighbourhood dinner spot', detail: 'Keep the evening flexible and check local opening times.' }
+              ]
+            },
+            {
+              day: 4,
+              date: dateOffset(38),
+              activities: [
+                { time: 'Morning', title: 'Discover a quieter temple area', detail: 'Take time to explore the grounds and surrounding streets.' },
+                { time: 'Afternoon', title: 'Browse local craft shops', detail: 'Look for small workshops and locally made souvenirs.' },
+                { time: 'Evening', title: 'Enjoy a slow evening walk', detail: 'Leave room for an unplanned stop or rest.' }
+              ]
+            },
+            {
+              day: 5,
+              date: dateOffset(39),
+              activities: [
+                { time: 'Morning', title: 'Choose a favourite place to revisit', detail: 'Return to a place you enjoyed or explore a nearby neighbourhood.' },
+                { time: 'Afternoon', title: 'Explore a museum or cultural space', detail: 'Check current hours and ticket requirements before visiting.' },
+                { time: 'Evening', title: 'Plan a relaxed final dinner', detail: 'Keep the schedule open and enjoy the last full evening.' }
+              ]
+            },
+            {
+              day: 6,
+              date: dateOffset(40),
+              activities: [
+                { time: 'Morning', title: 'Enjoy a final local breakfast', detail: 'Keep luggage and travel arrangements in mind.' },
+                { time: 'Afternoon', title: 'Pick up last-minute essentials', detail: 'Allow enough time for your onward journey.' },
+                { time: 'Evening', title: 'Departure or travel home', detail: 'Confirm departure details with your transport provider.' }
+              ]
             }
           ]
         }

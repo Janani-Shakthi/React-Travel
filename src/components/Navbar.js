@@ -6,8 +6,8 @@ export default function Navbar() {
   const location = useLocation();
   const closeMenu = () => setMenuOpen(false);
 
-  const isHowItWorks = location.pathname === '/' && location.hash === '#how-it-works';
-  const isHome = location.pathname === '/' && !isHowItWorks;
+  const isHowItWorks = location.pathname === '/how-it-works';
+  const isHome = location.pathname === '/';
   const isExplore = location.pathname === '/explore' || location.pathname.startsWith('/explore/');
 
   return (
@@ -18,7 +18,7 @@ export default function Navbar() {
         <div className={\`nav-links \${menuOpen ? 'is-open' : ''}\`}>
           <Link to="/" end className={isHome ? 'active' : ''} aria-current={isHome ? 'page' : undefined} onClick={closeMenu}>Home</Link>
           <Link to="/explore" className={isExplore ? 'active' : ''} aria-current={isExplore ? 'page' : undefined} onClick={closeMenu}>Explore</Link>
-          <Link to="/#how-it-works" className={isHowItWorks ? 'active' : ''} aria-current={isHowItWorks ? 'location' : undefined} onClick={closeMenu}>How it works</Link>
+          <Link to="/how-it-works" className={isHowItWorks ? 'active' : ''} aria-current={isHowItWorks ? 'page' : undefined} onClick={closeMenu}>How it works</Link>
           <Link to="/app/dashboard" onClick={closeMenu}>Sign in</Link>
           <Link className="nav-login" to="/app/dashboard" onClick={closeMenu}>Open Vcation <span aria-hidden="true">↗</span></Link>
         </div>

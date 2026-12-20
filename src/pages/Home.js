@@ -28,7 +28,7 @@ function Home() {
             <span className="eyebrow eyebrow-light">YOUR NEXT CHAPTER STARTS SOMEWHERE</span>
             <h1>Go where your<br /><em>curiosity</em> takes you.</h1>
             <p>Discover places, shape meaningful journeys and keep every travel detail in one calm little space.</p>
-            <div className="hero-actions"><Link className="button button-light" to="/explore">Explore destinations <span>↗</span></Link><a className="text-link-light" href="#how-it-works">Discover Vcation <span>↓</span></a></div>
+            <div className="hero-actions"><Link className="button button-light" to="/explore">Explore destinations <span>↗</span></Link><Link className="text-link-light" to="/how-it-works">See how it works <span>↗</span></Link></div>
           </div>
           <div className="hero-caption"><span>01 / FIND YOUR SOMEWHERE</span><span>Thoughtful travel starts here</span></div>
         </section>
@@ -59,7 +59,7 @@ function Home() {
           </div>
         </section>
 
-        <section className="how-section section-pad page-width" id="how-it-works">
+        <section className="how-section section-pad page-width" id="how-it-works-preview">
           <div className="how-intro-grid">
             <div className="how-intro-copy">
               <span className="eyebrow">A SIMPLER WAY TO WANDER</span>
@@ -75,6 +75,9 @@ function Home() {
             <article><span className="step-number">01</span><div className="step-icon">⌖</div><h3>Discover</h3><p>Find destinations, experiences and ideas that spark your curiosity.</p></article>
             <article><span className="step-number">02</span><div className="step-icon">✳</div><h3>Plan</h3><p>Bring your dates, interests and itinerary ideas into one thoughtful plan.</p></article>
             <article><span className="step-number">03</span><div className="step-icon">♡</div><h3>Remember</h3><p>Keep track of your trip details, spending and favourite places.</p></article>
+          </div>
+          <div className="how-preview-action">
+            <Link className="underlined-link" to="/how-it-works">Explore the full Vcation walkthrough <span>↗</span></Link>
           </div>
         </section>
 

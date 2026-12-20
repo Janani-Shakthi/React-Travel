@@ -23,7 +23,7 @@ export default function DestinationDetails() {
         </div>
 
         <section className="page-width destination-detail-hero">
-          <img src={place.image} alt={\`\${place.name}, \${place.country}\`} />
+          <img src={place.image} alt={`${place.name}, ${place.country}`} />
           <div className="destination-detail-shade" />
           <div className="destination-detail-hero-copy">
             <span className="destination-detail-category">{place.category}</span>

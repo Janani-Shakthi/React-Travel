@@ -15,8 +15,8 @@ export default function Navbar() {
       <nav className="nav-shell" aria-label="Main navigation">
         <Link className="brand" to="/" onClick={closeMenu} aria-label="Vcation home"><span>Vcation</span></Link>
         <button className="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /><span /></button>
-        <div className={\`nav-links \${menuOpen ? 'is-open' : ''}\`}>
-          <Link to="/" end className={isHome ? 'active' : ''} aria-current={isHome ? 'page' : undefined} onClick={closeMenu}>Home</Link>
+        <div className={`nav-links ${menuOpen ? 'is-open' : ''}`}>
+          <Link to="/" className={isHome ? 'active' : ''} aria-current={isHome ? 'page' : undefined} onClick={closeMenu}>Home</Link>
           <Link to="/explore" className={isExplore ? 'active' : ''} aria-current={isExplore ? 'page' : undefined} onClick={closeMenu}>Explore</Link>
           <Link to="/how-it-works" className={isHowItWorks ? 'active' : ''} aria-current={isHowItWorks ? 'page' : undefined} onClick={closeMenu}>How it works</Link>
           <Link to="/app/dashboard" onClick={closeMenu}>Sign in</Link>

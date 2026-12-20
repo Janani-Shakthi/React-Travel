@@ -12,7 +12,7 @@ export default function Explore() {
 
   const filteredPlaces = useMemo(() => places.filter(place => {
     const matchesCategory = category === 'All places' || place.category === category;
-    const searchText = \`\${place.name} \${place.country} \${place.description}\`.toLowerCase();
+    const searchText = `${place.name} ${place.country} ${place.description}`.toLowerCase();
     return matchesCategory && searchText.includes(query.toLowerCase().trim());
   }), [category, query]);
 
@@ -42,7 +42,7 @@ export default function Explore() {
             <button
               key={item}
               type="button"
-              className={\`filter-chip \${category === item ? 'selected' : ''}\`}
+              className={`filter-chip ${category === item ? 'selected' : ''}`}
               onClick={() => setCategory(item)}
               aria-pressed={category === item}
             >
@@ -62,11 +62,11 @@ export default function Explore() {
               <article className="destination-card" key={place.slug}>
                 <Link
                   className="destination-card-link"
-                  to={\`/explore/\${place.slug}\`}
-                  aria-label={\`View details for \${place.name}, \${place.country}\`}
+                  to={`/explore/${place.slug}`}
+                  aria-label={`View details for ${place.name}, ${place.country}`}
                 >
                   <div className="destination-photo">
-                    <img src={place.image} alt={\`\${place.name}, \${place.country}\`} loading="lazy" />
+                    <img src={place.image} alt={`${place.name}, ${place.country}`} loading="lazy" />
                     <span className="photo-number">{String(index + 1).padStart(2, '0')}</span>
                   </div>
                   <div className="destination-meta">

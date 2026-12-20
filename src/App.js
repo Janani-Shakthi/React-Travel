@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
+import DestinationDetails from './pages/DestinationDetails';
 import WorkspaceRouter from './pages/Workspace';
 import ResetPassword from './pages/ResetPassword';
 import './Styles.css';
@@ -11,6 +12,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
+        <Route path="/explore/:slug" element={<DestinationDetails />} />
         <Route path="/app/*" element={<WorkspaceRouter />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -7,12 +7,13 @@ import paris from '../assets/3.jpg';
 import mountain from '../assets/4.jpg';
 import venice from '../assets/5.jpg';
 import island from '../assets/8.jpg';
+import howItWorks from '../assets/j7.jpg';
 
 const destinations = [
-  { name: 'Ha Long Bay', country: 'Vietnam', tag: 'Nature', image: coast, note: 'Limestone cliffs and quiet water' },
-  { name: 'Kyoto', country: 'Japan', tag: 'Culture', image: japan, note: 'Tradition around every corner' },
-  { name: 'Paris', country: 'France', tag: 'City break', image: paris, note: 'A little romance, a lot to explore' },
-  { name: 'Dolomites', country: 'Italy', tag: 'Adventure', image: mountain, note: 'Mountain air and open trails' },
+  { slug: 'ha-long-bay', name: 'Ha Long Bay', country: 'Vietnam', tag: 'Nature', image: coast, note: 'Limestone cliffs and quiet water' },
+  { slug: 'kyoto', name: 'Kyoto', country: 'Japan', tag: 'Culture', image: japan, note: 'Tradition around every corner' },
+  { slug: 'paris', name: 'Paris', country: 'France', tag: 'City break', image: paris, note: 'A little romance, a lot to explore' },
+  { slug: 'dolomites', name: 'Dolomites', country: 'Italy', tag: 'Adventure', image: mountain, note: 'Mountain air and open trails' },
 ];
 
 function Home() {
@@ -41,7 +42,7 @@ function Home() {
           <div className="section-heading"><div><span className="eyebrow">A LITTLE INSPIRATION</span><h2>Places that call<br />your name.</h2></div><Link className="underlined-link" to="/explore">Explore all places <span>↗</span></Link></div>
           <div className="destination-grid">
             {destinations.map((place, index) => <article className="destination-card" key={place.name}>
-              <Link to="/explore" className="destination-photo"><img src={place.image} alt={`${place.name}, ${place.country}`} loading="lazy" /><span className="photo-number">0{index + 1}</span></Link>
+              <Link to={`/explore/${place.slug}`} className="destination-photo"><img src={place.image} alt={`${place.name}, ${place.country}`} loading="lazy" /><span className="photo-number">0{index + 1}</span></Link>
               <div className="destination-meta"><span>{place.tag}</span><span>{place.country}</span></div>
               <h3>{place.name}</h3><p>{place.note}</p>
             </article>)}
@@ -59,7 +60,17 @@ function Home() {
         </section>
 
         <section className="how-section section-pad page-width" id="how-it-works">
-          <div className="section-heading"><div><span className="eyebrow">A SIMPLER WAY TO WANDER</span><h2>Your journey,<br />a little more together.</h2></div><p className="heading-note">Less juggling tabs. More looking forward to the journey.</p></div>
+          <div className="how-intro-grid">
+            <div className="how-intro-copy">
+              <span className="eyebrow">A SIMPLER WAY TO WANDER</span>
+              <h2>Your journey,<br />a little more together.</h2>
+              <p className="heading-note">Less juggling tabs. More looking forward to the journey. Vcation keeps the details together so you can focus on the experience.</p>
+            </div>
+            <div className="how-visual">
+              <img src={howItWorks} alt="A peaceful coastal village ready to explore" loading="lazy" />
+              <span className="how-visual-caption">MAKE SPACE FOR THE JOURNEY</span>
+            </div>
+          </div>
           <div className="steps-grid">
             <article><span className="step-number">01</span><div className="step-icon">⌖</div><h3>Discover</h3><p>Find destinations, experiences and ideas that spark your curiosity.</p></article>
             <article><span className="step-number">02</span><div className="step-icon">✳</div><h3>Plan</h3><p>Bring your dates, interests and itinerary ideas into one thoughtful plan.</p></article>

@@ -2,6 +2,10 @@
 
 **Discover places. Plan journeys. Manage budgets. Keep memories.**
 
+<p align="center">
+  <img src="docs/images/vcation-tech-stack-banner.jpg" alt="Vcation technology stack: Java, React, Spring Boot, MySQL, HTML, CSS, JavaScript, Git and GitHub" width="100%" />
+</p>
+
 Vcation is a travel-planning portfolio project with a React frontend and a Java Spring Boot REST API.
 
 ## Live portfolio demo

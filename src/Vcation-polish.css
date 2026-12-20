@@ -1,0 +1,47 @@
+/* Vcation visual refinements */
+
+/* Navigation typography */
+.nav-links {
+  font-size: 15px;
+}
+
+/* Desktop hero image */
+.hero-image {
+  background-image: url("./assets/hero-vcation.png");
+}
+
+/* Mobile sign-in refinement */
+@media (max-width: 780px) {
+  .auth-form-side {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 25px;
+  }
+
+  .auth-mobile-brand {
+    display: block;
+    width: min(420px, 100%);
+    margin: 0 auto 28px;
+  }
+}
+
+/* Mobile hero image and overlay */
+@media (max-width: 640px) {
+  .hero-image {
+    background-image: url("./assets/hero-vcation-mobile.jpg");
+    background-position: center center;
+    background-size: cover;
+  }
+
+  .hero-shade {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(13, 31, 25, 0.58) 0%,
+        rgba(13, 31, 25, 0.32) 62%,
+        rgba(13, 31, 25, 0.08) 100%
+      ),
+      linear-gradient(0deg, rgba(10, 24, 20, 0.18), transparent 55%);
+  }
+}

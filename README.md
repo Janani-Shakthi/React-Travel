@@ -12,6 +12,17 @@ Choose **Explore with a demo profile** on the sign-in screen. No registration, p
 
 The browser demo starts with sample trips, an itinerary, expenses and saved places so visitors can try the workspace immediately. Demo changes are stored in that browser only; they do not sync across devices or visitors. The Profile page can clear the local demo data.
 
+## Screenshots
+
+**Desktop homepage**
+
+<p align="center"><img src="src/assets/hero-vcation.png" alt="Vcation desktop homepage hero with a tropical bay background" width="90%" /></p>
+
+**Mobile homepage**
+
+<p align="center"><img src="src/assets/hero-vcation-mobile.jpg" alt="Vcation mobile homepage hero with the same tropical bay scene" width="32%" /></p>
+
+
 See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/PROJECT_HANDOVER.md](./docs/PROJECT_HANDOVER.md) for architecture, schema and API details, and [docs/TEST_CHECKLIST.md](./docs/TEST_CHECKLIST.md) for manual verification.
 
 For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](./docs/WINDOWS_LOCAL_SETUP.md) to install/check MySQL Server, run Spring Boot locally and exercise the APIs.
@@ -21,6 +32,7 @@ For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](.
 ### Explore
 - Responsive landing page and destination discovery.
 - Search and category filters.
+- A dedicated How it works walkthrough and clickable destination detail pages.
 
 ### Travel workspace
 - Browser demo mode, plus optional connected-account mode when an API URL is configured.
@@ -123,3 +135,7 @@ Password-reset email delivery is also disabled until SMTP settings are supplied.
 ## Security
 
 Do not commit `.env`, database credentials, token secrets, SSH private keys or API keys. Use fictional test data for the demo.
+
+## Project ownership
+
+Vcation is an independently developed portfolio project by Janani Shakthi. No open-source license is granted for reuse or redistribution of the original project source or design. Third-party libraries, frameworks and assets remain subject to their respective terms and licenses. Please contact the author before reusing original project work.

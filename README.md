@@ -27,7 +27,7 @@ See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/
 
 **Latest local full-stack verification:** [docs/LOCAL_VERIFICATION_2026-12-25.md](./docs/LOCAL_VERIFICATION_2026-12-25.md) records the Windows setup and the login/logout, refresh, budget-edit, itinerary-edit and expense-edit workflows manually verified on 25 December 2026.
 
-For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](./docs/WINDOWS_LOCAL_SETUP.md) to install/check MySQL Server, run Spring Boot locally and exercise the APIs.
+For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](./docs/WINDOWS_LOCAL_SETUP.md) to install/check MySQL Server, run Spring Boot locally and exercise the APIs. For the already-configured Windows machine, [docs/WINDOWS_DAILY_STARTUP.md](./docs/WINDOWS_DAILY_STARTUP.md) is the shorter day-to-day startup guide.
 
 ## Features
 

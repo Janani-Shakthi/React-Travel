@@ -35,14 +35,14 @@ public class ExpenseController {
     }
     @PutMapping("/{expenseId}") public ExpenseView update(@PathVariable UUID tripId,@PathVariable UUID expenseId,@Valid @RequestBody ExpenseRequest body) {
         UUID user=CurrentUser.id(); trips.owned(user,tripId);
-        Expense old=expenses.findById(expenseId).filter(e->e.getTrip().getId().equals(tripId)&&e.getTrip().getUser().getId().equals(user))
+        Expense old=expenses.findByIdAndTrip_IdAndTrip_User_Id(expenseId,tripId,user)
             .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Expense not found."));
         old.update(body.category(),body.description(),body.amount(),body.expenseDate());
         return ExpenseView.from(expenses.save(old));
     }
     @DeleteMapping("/{expenseId}") public void delete(@PathVariable UUID tripId,@PathVariable UUID expenseId) {
         UUID user=CurrentUser.id(); trips.owned(user,tripId);
-        Expense expense=expenses.findById(expenseId).filter(e->e.getTrip().getId().equals(tripId)&&e.getTrip().getUser().getId().equals(user))
+        Expense expense=expenses.findByIdAndTrip_IdAndTrip_User_Id(expenseId,tripId,user)
             .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Expense not found."));
         expenses.delete(expense);
     }

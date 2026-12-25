@@ -21,3 +21,6 @@ yarn-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# Maven build output
+/backend/target/

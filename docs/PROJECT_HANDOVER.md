@@ -1,6 +1,6 @@
 # Vcation — Project Handover
 
-Last reviewed: 19 December 2026  
+Last reviewed: 25 December 2026  
 Repository: https://github.com/Janani-Shakthi/React-Travel  
 Live browser demo: https://janani-shakthi.github.io/React-Travel/
 
@@ -313,20 +313,24 @@ Never commit `.env`, API keys, passwords, SSH private keys or production secrets
 
 ## 9. Current verification status
 
-Latest `main` commit reviewed: `d22d4756a58b084b864abc92d7643a7d734888ec`.
+Latest local manual verification: 25 December 2026. See [docs/LOCAL_VERIFICATION_2026-12-25.md](./LOCAL_VERIFICATION_2026-12-25.md) for the environment, exact scope and limitations.
 
 | Check | Current result | What it proves |
 |---|---|---|
-| React production build | Passed in GitHub Actions | Frontend dependencies install and production compilation succeeds. |
-| Spring Boot Maven tests | Passed in GitHub Actions | Existing JUnit unit tests pass. |
-| GitHub Pages deployment | Passed in GitHub Actions | Static frontend bundle was published. |
-| Browser demo | Deployed | Public demo is available; manual feature walkthrough is still required. |
-| MySQL connectivity | Not yet runtime-verified in this handover | Must start local Compose stack and check `/api/v1/health`. |
-| Connected-account API flow | Not yet end-to-end runtime-verified | Must test register/login/trip CRUD with local MySQL. |
-| Live OpenAI request | Not executed | AI requires an API key and may incur usage charges; keep disabled for no-cost demo. |
+| React production build | Passed | The owner previously ran `npm run build`; Create React App reported successful compilation. |
+| Spring Boot local startup | Passed | The API started successfully on the owner's Windows machine using port 8081. |
+| MySQL connectivity | Passed | Hikari connected to MySQL 8.0.46 and the health endpoint reported the database connected. |
+| React local startup | Passed | The frontend opened at `http://localhost:3000`. |
+| Login and logout | Manually passed | The owner completed both flows in connected local mode. |
+| Refresh and persisted budget edit | Manually passed | An edited existing budget remained after refresh. |
+| Itinerary edit and persistence | Manually passed | An edited existing itinerary remained after refresh; the owner also checked after signing out and back in. |
+| Expense edit and persistence | Manually passed | An edited existing expense remained after refresh; the owner also checked after signing out and back in. |
+| Maven automated tests | CI status previously passed | Existing backend unit tests passed in GitHub Actions; this is distinct from the manual checks above. |
+| Live OpenAI request | Not tested | AI requires an API key and may incur usage charges; keep disabled for no-cost demo. |
 | SMTP password reset | Not live-tested | Requires configured SMTP service; disabled by default. |
+| Full regression/security/cross-browser suite | Not completed | Do not claim every feature or production security scenario has been verified. |
 
-Existing backend test classes cover token signing/tampering, rule-based itinerary preview fallback, and selected password-reset behavior. Passing unit tests are not the same as integration tests against a running MySQL instance.
+The local verification is limited to the workflows listed above on one Windows machine. It does not certify create/delete workflows, multi-user ownership isolation, invalid-input handling, SMTP delivery, live AI-provider calls or production readiness.
 
 ## 10. Recommended manual sign-off
 

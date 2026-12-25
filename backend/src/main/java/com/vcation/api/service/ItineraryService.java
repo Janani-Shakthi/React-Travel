@@ -77,6 +77,17 @@ public class ItineraryService {
     }
 
     @Transactional
+    public ItineraryView update(UUID userId, UUID tripId, UUID versionId, String title, String content) {
+        trips.owned(userId,tripId);
+        ItineraryVersion selected=versions.findByIdAndTrip_IdAndTrip_User_Id(versionId,tripId,userId)
+                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Itinerary version not found."));
+        validateContent(content);
+        String safeTitle=title==null||title.isBlank()?selected.getTitle():title.trim();
+        selected.update(safeTitle,content);
+        return view(versions.save(selected));
+    }
+
+    @Transactional
     public ItineraryView activate(UUID userId, UUID tripId, UUID versionId) {
         trips.owned(userId,tripId);
         var selected=versions.findByIdAndTrip_IdAndTrip_User_Id(versionId,tripId,userId)

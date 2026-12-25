@@ -23,7 +23,9 @@ The browser demo starts with sample trips, an itinerary, expenses and saved plac
 <p align="center"><img src="src/assets/hero-vcation-mobile.jpg" alt="Vcation mobile homepage hero with the same tropical bay scene" width="32%" /></p>
 
 
-See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/PROJECT_HANDOVER.md](./docs/PROJECT_HANDOVER.md) for architecture, schema and API details, and [docs/TEST_CHECKLIST.md](./docs/TEST_CHECKLIST.md) for manual verification.
+See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/PROJECT_HANDOVER.md](./docs/PROJECT_HANDOVER.md) for architecture, schema and API details, and [docs/TEST_CHECKLIST.md](./docs/TEST_CHECKLIST.md) for the full manual verification checklist.
+
+**Latest local full-stack verification:** [docs/LOCAL_VERIFICATION_2026-12-25.md](./docs/LOCAL_VERIFICATION_2026-12-25.md) records the Windows setup and the login/logout, refresh, budget-edit, itinerary-edit and expense-edit workflows manually verified on 25 December 2026.
 
 For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](./docs/WINDOWS_LOCAL_SETUP.md) to install/check MySQL Server, run Spring Boot locally and exercise the APIs.
 
@@ -58,8 +60,8 @@ For Windows users without Docker Desktop, follow [docs/WINDOWS_LOCAL_SETUP.md](.
 | Frontend | React 18, React Router |
 | Backend | Java 25, Spring Boot 4.2, Spring Web MVC |
 | API security | Spring Security, BCrypt, signed bearer tokens |
-| Persistence | Spring Data JPA, MySQL 8.4 |
-| Local environment | Docker Compose |
+| Persistence | Spring Data JPA, MySQL 8 |
+| Local environment | Docker Compose or manual Windows setup |
 | Public demo | GitHub Pages |
 
 ## Run the frontend demo locally
@@ -75,7 +77,9 @@ Open `http://localhost:3000/React-Travel`. Leave `REACT_APP_API_BASE_URL` unset 
 
 ## Run the full stack locally
 
-Requirements: Docker Desktop with Docker Compose.
+Requirements: Docker Desktop with Docker Compose, or Java 25 + Maven + MySQL 8 for manual Windows setup.
+
+### Docker Compose
 
 1. Copy `.env.example` to `.env`.
 2. Replace the example MySQL passwords and token secret with strong local-only values.
@@ -85,12 +89,7 @@ Requirements: Docker Desktop with Docker Compose.
 docker compose up --build
 ```
 
-4. Check the API health endpoint:
-
-```text
-http://localhost:8080/api/v1/health
-```
-
+4. Check the API health endpoint at `http://localhost:8080/api/v1/health`.
 5. To run React against the local API, create `.env.local` in the repository root:
 
 ```env
@@ -110,6 +109,10 @@ To remove the local demo database volume as well (destructive):
 ```bash
 docker compose down -v
 ```
+
+### Manual Windows setup
+
+Follow [docs/WINDOWS_LOCAL_SETUP.md](./docs/WINDOWS_LOCAL_SETUP.md). The verified local Windows machine uses port 8081 for Spring Boot because port 8080 is occupied; the API port is configurable.
 
 ## Deployment
 

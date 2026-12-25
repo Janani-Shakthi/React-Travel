@@ -14,14 +14,27 @@ The browser demo starts with sample trips, an itinerary, expenses and saved plac
 
 ## Screenshots
 
-**Desktop homepage**
+### Vcation website
 
-<p align="center"><img src="src/assets/hero-vcation.png" alt="Vcation desktop homepage hero with a tropical bay background" width="90%" /></p>
+<p align="center">
+  <img src="docs/images/vcation-showcase.jpg" alt="Vcation travel website showcase featuring the homepage, destination discovery and travel planning sections" width="100%" />
+</p>
 
-**Mobile homepage**
+### Travel workspace
 
-<p align="center"><img src="src/assets/hero-vcation-mobile.jpg" alt="Vcation mobile homepage hero with the same tropical bay scene" width="32%" /></p>
+The workspace brings trips, budgets and expenses together in one place.
 
+<p align="center">
+  <img src="docs/images/workspace-overview.png.png" alt="Vcation workspace overview dashboard" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/my-trips.png" alt="Vcation My Trips page showing upcoming and completed trips" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/budget-expenses.png" alt="Vcation budget and expenses dashboard with spending summary and expense list" width="100%" />
+</p>
 
 See [DEMO_GUIDE.md](./DEMO_GUIDE.md) for a short interviewer walkthrough, [docs/PROJECT_HANDOVER.md](./docs/PROJECT_HANDOVER.md) for architecture, schema and API details, and [docs/TEST_CHECKLIST.md](./docs/TEST_CHECKLIST.md) for the full manual verification checklist.
 

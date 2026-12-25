@@ -1,0 +1,39 @@
+{
+  "files": {
+    "main.css": "/React-Travel/static/css/main.4913af2a.css",
+    "main.js": "/React-Travel/static/js/main.eb3b7162.js",
+    "static/media/hero-vcation.png": "/React-Travel/static/media/hero-vcation.4ff77d517b79293af4b3.png",
+    "static/media/3.jpg": "/React-Travel/static/media/3.84d5235cc693e15661d6.jpg",
+    "static/media/2.jpg": "/React-Travel/static/media/2.bbb41348bb839b9124d8.jpg",
+    "static/media/hero-vcation-mobile.jpg": "/React-Travel/static/media/hero-vcation-mobile.e4925322831499c8fcef.jpg",
+    "static/media/1.jpg": "/React-Travel/static/media/1.509d4d795248ac9962f3.jpg",
+    "static/media/12.jpg": "/React-Travel/static/media/12.257c5311e1cae5638aad.jpg",
+    "static/media/8.jpg": "/React-Travel/static/media/8.9d1ddd2ceb0e8def6f48.jpg",
+    "static/media/10.jpg": "/React-Travel/static/media/10.b4cae24d2bff7fc2e5f0.jpg",
+    "static/media/img.jpg": "/React-Travel/static/media/img.4e05635750afada848c3.jpg",
+    "static/media/9.jpg": "/React-Travel/static/media/9.38f6e89ddfed54feaf50.jpg",
+    "static/media/5.jpg": "/React-Travel/static/media/5.46b372902997b3fbd648.jpg",
+    "static/media/j7.jpg": "/React-Travel/static/media/j7.e74ed1c443a092f7fada.jpg",
+    "static/media/6.jpg": "/React-Travel/static/media/6.c405c8228d51cdef5d0f.jpg",
+    "static/media/11.jpg": "/React-Travel/static/media/11.955466e7ad04266aa791.jpg",
+    "static/media/4.jpg": "/React-Travel/static/media/4.0c7885e97d08f0a61db1.jpg",
+    "static/media/night.jpg": "/React-Travel/static/media/night.ac6d287d5d0014553b87.jpg",
+    "static/media/I.jpg": "/React-Travel/static/media/I.6c899fab323a03657cc2.jpg",
+    "static/media/H.jpg": "/React-Travel/static/media/H.7698b7af7e2ef321d7be.jpg",
+    "static/media/J.jpg": "/React-Travel/static/media/J.9b95e520baf2360442b3.jpg",
+    "static/media/B.jpg": "/React-Travel/static/media/B.a1fbba51209fded4ee0c.jpg",
+    "static/media/C.jpg": "/React-Travel/static/media/C.c22779d6d889962b33e4.jpg",
+    "static/media/G.jpg": "/React-Travel/static/media/G.76fadf0e1b2e50133818.jpg",
+    "static/media/F.jpg": "/React-Travel/static/media/F.79dce4a04c4bdf182c0a.jpg",
+    "static/media/E.jpg": "/React-Travel/static/media/E.6b114d26f91d6d6f6597.jpg",
+    "static/media/A.jpg": "/React-Travel/static/media/A.51bd19193a24d91cccea.jpg",
+    "static/media/D.jpg": "/React-Travel/static/media/D.1971b76287bd756c624e.jpg",
+    "index.html": "/React-Travel/index.html",
+    "main.4913af2a.css.map": "/React-Travel/static/css/main.4913af2a.css.map",
+    "main.eb3b7162.js.map": "/React-Travel/static/js/main.eb3b7162.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.4913af2a.css",
+    "static/js/main.eb3b7162.js"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "short_name": "Vcation",
+  "name": "Vcation — Find your somewhere",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#214b3b",
+  "background_color": "#fffefa"
+}

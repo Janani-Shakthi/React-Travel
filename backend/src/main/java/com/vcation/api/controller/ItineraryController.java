@@ -37,6 +37,11 @@ public class ItineraryController {
         return itineraries.save(CurrentUser.id(),tripId,body.title(),body.content());
     }
 
+    @PutMapping("/{versionId}")
+    public ItineraryService.ItineraryView update(@PathVariable UUID tripId,@PathVariable UUID versionId,@Valid @RequestBody SaveRequest body) {
+        return itineraries.update(CurrentUser.id(),tripId,versionId,body.title(),body.content());
+    }
+
     @GetMapping("/{versionId}")
     public ItineraryService.ItineraryView get(@PathVariable UUID tripId,@PathVariable UUID versionId) {
         return itineraries.get(CurrentUser.id(),tripId,versionId);

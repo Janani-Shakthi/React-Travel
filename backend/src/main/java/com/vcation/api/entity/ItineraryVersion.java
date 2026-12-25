@@ -18,4 +18,5 @@ public class ItineraryVersion {
     public UUID getId(){return id;} public Trip getTrip(){return trip;} public int getVersionNumber(){return versionNumber;}
     public String getTitle(){return title;} public String getContent(){return content;} public boolean isActive(){return active;}
     public Instant getCreatedAt(){return createdAt;} public void setActive(boolean value){active=value;}
+    public void update(String title,String content){this.title=title;this.content=content;}
 }
